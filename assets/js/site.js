@@ -1,0 +1,180 @@
+(() => {
+  const mainSelector = '#main-content';
+  const seoSelector = [
+    'meta[name="description"]', 'meta[name="author"]',
+    'meta[property^="og:"]', 'meta[name^="twitter:"]',
+    'meta[property^="twitter:"]', 'meta[property="article:published_time"]',
+    'link[rel="canonical"]', 'script[type="application/ld+json"]',
+  ].join(',');
+  const searchText = (value) => value.normalize('NFKD').toLowerCase()
+    .replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const episodeNumber = (label) => {
+    const match = /^#?s\.?\s*(\d+)\s*(?:\.|ep\.?)\s*(\d+)\b/i.exec(label);
+    return match && { key: `${Number(match[1])}.${Number(match[2])}`, length: match[0].length };
+  };
+
+  function mountArchive(main) {
+    const form = main.querySelector('[data-archive-search]');
+    if (!form) return null;
+
+    const input = form.elements.q;
+    const status = main.querySelector('.archive-results');
+    const empty = main.querySelector('.archive-empty');
+    const years = Array.from(main.querySelectorAll('[data-archive-year]'), (year) => ({
+      year,
+      months: Array.from(year.querySelectorAll('[data-archive-month]'), (month) => ({
+        month,
+        rows: Array.from(month.querySelectorAll('[data-search-title]'), (row) => {
+          const label = row.querySelector('a').textContent;
+          return {
+            row,
+            title: searchText(`${row.dataset.searchTitle} ${label}`),
+            number: episodeNumber(label)?.key,
+          };
+        }),
+      })),
+    }));
+
+    function updateResults() {
+      const query = input.value.trim();
+      const number = episodeNumber(query);
+      const exactNumber = number?.length === query.length ? number.key : null;
+      const terms = exactNumber ? [] : searchText(query).split(' ').filter(Boolean);
+      let count = 0;
+      for (const { year, months } of years) {
+        const yearStart = count;
+        for (const { month, rows } of months) {
+          const monthStart = count;
+          for (const { row, title, number } of rows) {
+            const matches = exactNumber ? number === exactNumber : terms.every((term) => title.includes(term));
+            row.hidden = !matches;
+            if (matches) count++;
+          }
+          month.hidden = count === monthStart;
+        }
+        year.hidden = count === yearStart;
+      }
+      empty.hidden = count > 0;
+      const message = `${count} ${count === 1 ? 'episode' : 'episodes'}`;
+      if (status.textContent !== message) status.textContent = message;
+    }
+
+    function saveQuery() {
+      const url = new URL(location.href);
+      const query = input.value.trim();
+      if (query) url.searchParams.set('q', query);
+      else url.searchParams.delete('q');
+      if (url.href !== location.href) history.replaceState(history.state, '', url);
+    }
+
+    input.addEventListener('input', updateResults);
+    input.addEventListener('change', saveQuery);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      saveQuery();
+    });
+    form.hidden = false;
+
+    return {
+      input,
+      apply(url) {
+        input.value = url.searchParams.get('q') ?? '';
+        updateResults();
+      },
+    };
+  }
+
+  let main = document.querySelector(mainSelector);
+  let archive = mountArchive(main);
+  let renderedPath = location.pathname;
+  let pending;
+  archive?.apply(new URL(location.href));
+
+  function showDestination(url, focusSearch) {
+    archive?.apply(url);
+    const search = archive && focusSearch;
+    (search ? archive.input : main).focus({ preventScroll: true });
+    const fragment = url.hash && document.getElementById(decodeURIComponent(url.hash.slice(1)));
+    if (fragment) fragment.scrollIntoView({ behavior: 'instant' });
+    else if (search) archive.input.scrollIntoView({ block: 'center', behavior: 'instant' });
+    else window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }
+
+  // Replace only the statically rendered page, never the audio dock or its media node.
+  async function navigate(url, { pop = false, focusSearch = false } = {}) {
+    pending?.abort();
+    if (url.pathname === renderedPath) {
+      if (!pop) {
+        if (url.href !== location.href) history.pushState(null, '', url);
+        showDestination(url, focusSearch);
+      } else {
+        archive?.apply(url);
+      }
+      return;
+    }
+
+    const request = new AbortController();
+    pending = request;
+    try {
+      const response = await fetch(url, { signal: request.signal });
+      if (!response.ok || !response.headers.get('Content-Type')?.includes('text/html')) {
+        throw new Error('Expected an HTML page');
+      }
+      const destination = new URL(response.url);
+      if (destination.origin !== location.origin) throw new Error('External redirect');
+      destination.hash = url.hash;
+      const html = await response.text();
+      if (request.signal.aborted) return;
+      const page = new DOMParser().parseFromString(html, 'text/html');
+      const next = page.querySelector(mainSelector);
+      if (!next) throw new Error('Expected the podcast page layout');
+
+      if (!pop) history.pushState(null, '', destination);
+      else if (destination.href !== location.href) history.replaceState(history.state, '', destination);
+      main.replaceWith(next);
+      main = next;
+      renderedPath = destination.pathname;
+      archive = mountArchive(main);
+      document.title = page.title;
+      document.head.querySelectorAll(seoSelector).forEach((tag) => tag.remove());
+      document.head.append(...page.head.querySelectorAll(seoSelector));
+      for (const link of document.querySelectorAll('.site-footer__nav-link[data-site-link]')) {
+        if (link.pathname === renderedPath) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      }
+      showDestination(destination, focusSearch);
+      document.dispatchEvent(new Event('podcast:navigated'));
+      if (typeof window.ga === 'function') {
+        window.ga('send', 'pageview', { page: destination.pathname + destination.search, title: page.title });
+      }
+    } catch {
+      if (!request.signal.aborted) {
+        if (pop) location.reload();
+        else location.assign(url);
+      }
+    } finally {
+      if (pending === request) pending = undefined;
+    }
+  }
+
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[data-site-link]');
+    if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+    const url = new URL(link.href);
+    if (url.origin !== location.origin || (url.pathname === location.pathname && url.hash)) return;
+    event.preventDefault();
+    navigate(url, { focusSearch: url.searchParams.get('q') === '' });
+  });
+
+  document.addEventListener('submit', (event) => {
+    const form = event.target.closest('form[data-site-search]');
+    if (!form || event.defaultPrevented) return;
+    event.preventDefault();
+    const url = new URL(form.action);
+    url.searchParams.set('q', form.elements.q.value.trim());
+    navigate(url, { focusSearch: true });
+  });
+
+  window.addEventListener('popstate', () => navigate(new URL(location.href), { pop: true }));
+})();

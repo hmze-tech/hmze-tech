@@ -2,92 +2,80 @@
 layout: default
 ---
 
-<div class="post-page">
+{% capture episode_label %}{% include episode-label.html post=page %}{% endcapture %}
+{% assign episode_number = episode_label | split: ' - ' | first %}
+{% assign episode_prefix = episode_number | append: ' - ' %}
+{% assign episode_title = episode_label | remove_first: episode_prefix %}
+{% assign cover = page.cover_image | default: site.logo %}
+{% assign archive_url = '/archive/' | relative_url %}
+{% assign platforms = site.data.social | where: 'player', true %}
 
-  <!-- ══════════════════════════════════════════════════
-       HERO — cover art + episode meta
-       cover_image falls back gracefully if not set.
-       ══════════════════════════════════════════════════ -->
-  <section class="post-hero">
-    {% if page.cover_image %}
-    <div class="post-hero__artwork">
-      <img class="post-hero__cover"
-           src="{{ page.cover_image }}"
-           alt="{{ page.title }}"
-           loading="eager">
-    </div>
-    {% endif %}
-    <div class="post-hero__meta">
-      <h1 class="post-hero__title">{% include episode-label.html post=page %}</h1>
-      <p class="post-hero__date">{{ page.date | date: "%B %-d, %Y" }}</p>
-    </div>
-  </section>
-
-  <!-- ══════════════════════════════════════════════════
-       PLAYER — native audio + show-level platform links
-       episode_url is a direct MP3 link; platform links
-       point to the show (no per-episode deep links in FM).
-       ══════════════════════════════════════════════════ -->
-  {% if page.episode_url %}
-  <section class="post-player">
-    <audio class="post-player__audio" controls preload="none">
-      <source src="{{ page.episode_url }}" type="audio/mpeg">
-      Your browser does not support the audio element.
-    </audio>
-    <nav class="post-player__platforms" aria-label="Listen on">
-      {% assign players = site.data.social | where: "player", true %}
-      {% for platform in players %}
-      <a class="platform-btn"
-         href="{{ platform.url }}"
-         aria-label="{{ platform.label }}"
-         target="_blank" rel="noopener noreferrer">
-        <img src="{{ platform.icon | relative_url }}" alt="" width="22" height="22">
-        <span>{{ platform.name }}</span>
-      </a>
-      {% endfor %}
-    </nav>
-  </section>
-  {% endif %}
-
-  <!-- ══════════════════════════════════════════════════
-       PROSE — episode show notes rendered from Markdown
-       ══════════════════════════════════════════════════ -->
-  <article class="post-prose">
-    {{ content }}
-  </article>
-
-  <!-- ══════════════════════════════════════════════════
-       EPISODE NAV — prev / next + back to home
-       Jekyll convention:
-         page.previous = chronologically OLDER post
-         page.next     = chronologically NEWER post
-       ══════════════════════════════════════════════════ -->
-  <nav class="post-nav" aria-label="Episode navigation">
-    <div class="post-nav__older">
-      {% if page.previous %}
-      <a class="post-nav__link" href="{{ page.previous.url | relative_url }}">
-        <span class="post-nav__arrow" aria-hidden="true">←</span>
-        <span class="post-nav__info">
-          <span class="post-nav__label">Older episode</span>
-          <span class="post-nav__title">{% include episode-label.html post=page.previous %}</span>
-        </span>
-      </a>
-      {% endif %}
-    </div>
-    <div class="post-nav__home">
-      <a class="btn-cta" href="{{ '/' | relative_url }}">{{ site.data.ui.all_episodes }}</a>
-    </div>
-    <div class="post-nav__newer">
-      {% if page.next %}
-      <a class="post-nav__link post-nav__link--right" href="{{ page.next.url | relative_url }}">
-        <span class="post-nav__info">
-          <span class="post-nav__label">Newer episode</span>
-          <span class="post-nav__title">{% include episode-label.html post=page.next %}</span>
-        </span>
-        <span class="post-nav__arrow" aria-hidden="true">→</span>
-      </a>
-      {% endif %}
-    </div>
+<article class="post-page">
+  <nav class="post-breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ archive_url }}" data-site-link>All episodes</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{{ episode_number | escape }}</span>
   </nav>
 
-</div>
+  <header class="post-hero">
+    {% if cover %}
+    <div class="episode-artwork post-hero__artwork">
+      <img src="{{ cover | relative_url | escape }}" alt="">
+    </div>
+    {% endif %}
+    <div class="post-hero__body">
+      <p class="episode-meta">
+        <span class="episode-meta__number">{{ episode_number | escape }}</span>
+        <span aria-hidden="true">·</span>
+        <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%b %-d, %Y' }}</time>
+      </p>
+      <h1 class="post-hero__title">{{ episode_title | escape }}</h1>
+      <div class="post-hero__actions">
+        {% if page.episode_url %}
+        <a class="episode-play episode-play--primary" href="{{ page.episode_url | escape }}"
+           data-play-episode="{{ page.url | relative_url | escape }}" aria-label="Play episode: {{ page.title | escape }}">
+          <span class="play-icon" aria-hidden="true"></span>
+          <span data-play-label>Play episode</span>
+        </a>
+        {% endif %}
+        <nav class="platform-links platform-links--detail" aria-label="Find the show on podcast platforms">
+          {% for platform in platforms %}
+          <a class="platform-link" href="{{ platform.url | escape }}" aria-label="{{ platform.label | escape }}" target="_blank" rel="noopener noreferrer">
+            <img src="{{ platform.icon | relative_url }}" alt="" width="20" height="20">
+            <span>{{ platform.name | escape }}</span>
+          </a>
+          {% endfor %}
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <section class="post-prose" aria-labelledby="show-notes">
+    <h2 class="section-title" id="show-notes">Show notes</h2>
+    {{ content }}
+  </section>
+
+  <nav class="post-nav" aria-label="Episode navigation">
+    {% if page.previous %}
+    {% capture older_label %}{% include episode-label.html post=page.previous %}{% endcapture %}
+    <a class="post-nav__link post-nav__older" href="{{ page.previous.url | relative_url | escape }}" data-site-link>
+      <span class="post-nav__arrow" aria-hidden="true">←</span>
+      <span>
+        <strong>Older episode</strong>
+        <small>{{ older_label | escape }}</small>
+      </span>
+    </a>
+    {% endif %}
+    <a class="post-nav__all" href="{{ archive_url }}" data-site-link>All episodes</a>
+    {% if page.next %}
+    {% capture newer_label %}{% include episode-label.html post=page.next %}{% endcapture %}
+    <a class="post-nav__link post-nav__newer" href="{{ page.next.url | relative_url | escape }}" data-site-link>
+      <span>
+        <strong>Newer episode</strong>
+        <small>{{ newer_label | escape }}</small>
+      </span>
+      <span class="post-nav__arrow" aria-hidden="true">→</span>
+    </a>
+    {% endif %}
+  </nav>
+</article>

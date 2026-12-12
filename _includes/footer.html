@@ -1,37 +1,22 @@
-<footer class="site-footer" role="contentinfo">
-
-  <div class="site-footer__card">
-
-    <!-- Left: internal page navigation with active-state detection -->
+{% assign footer_path = page.url | remove_first: 'index.html' %}
+<footer class="site-footer">
+  <div class="site-footer__inner">
     <nav class="site-footer__nav" aria-label="Footer navigation">
-      <a class="site-footer__nav-link{% if page.url == '/' %} is-active{% endif %}"
-         href="{{ '/' | relative_url }}">latest episodes</a>
-      <a class="site-footer__nav-link{% if page.url contains '/archive' %} is-active{% endif %}"
-         href="{{ '/archive/' | relative_url }}">episode archive</a>
+      <a class="site-footer__nav-link" href="{{ '/' | relative_url }}" data-site-link{% if footer_path == '/' %} aria-current="page"{% endif %}>latest episodes</a>
+      <a class="site-footer__nav-link" href="{{ '/archive/' | relative_url }}" data-site-link{% if footer_path == '/archive/' %} aria-current="page"{% endif %}>episode archive</a>
     </nav>
 
-    <!-- Center: brand lockup. SVG from Figma node 2:1984. -->
     <div class="site-footer__lockup">
-      <img src="{{ '/assets/img/footer-lockup.svg' | relative_url }}"
-           alt="{{ site.title }} — Beyond Vibe Coding">
+      <img src="{{ '/assets/img/footer-lockup.svg' | relative_url }}" alt="Beyond Vibe Coding — HMZE × Impala Search" width="538" height="787" loading="lazy">
     </div>
 
-    <!-- Right: social platform icons, data-driven from _data/social.yml -->
-    <div class="site-footer__social social-icons">
+    <nav class="platform-links" aria-label="Podcast platforms in footer">
       {% for platform in site.data.social %}
-      <a class="social-icons__link"
-         href="{{ platform.url }}"
-         aria-label="{{ platform.label }}"
-         target="_blank" rel="noopener noreferrer">
-        <img src="{{ platform.icon | relative_url }}" alt="" width="36" height="36">
+      <a class="platform-link" href="{{ platform.url | escape }}" aria-label="{{ platform.label | escape }}" target="_blank" rel="noopener noreferrer">
+        <img src="{{ platform.icon | relative_url }}" alt="" width="20" height="20">
       </a>
       {% endfor %}
-    </div>
-
+    </nav>
   </div>
-
-  <p class="site-footer__copyright">
-    &copy; {{ 'now' | date: "%Y" }} HMZE &times; Impala Search
-  </p>
-
+  <p class="site-footer__copyright">&copy; {{ 'now' | date: "%Y" }} HMZE &times; Impala Search</p>
 </footer>

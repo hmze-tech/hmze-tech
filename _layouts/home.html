@@ -2,96 +2,82 @@
 layout: default
 ---
 
-{% if page.url == "/" %}
-
-{% assign latest = site.posts | first %}
+{% assign home_path = page.url | remove_first: 'index.html' %}
+{% if home_path == "/" %}
+{% assign archive_url = '/archive/' | relative_url %}
 
 <div class="page-home">
-
-  <!-- ═══════════════════════════════════════════════════════════
-       HERO — flanking copy + full-bleed lockup image
-       Left/right copy is hardcoded (not post-specific). The lockup
-       (bracket composition + HMZE × IMPALA SEARCH wordmark + orange
-       accent-line gradient) is a single SVG asset exported from Figma.
-       Platform links live only in the nav pill (_includes/nav.html).
-       ═══════════════════════════════════════════════════════════ -->
-  <section class="home-hero">
-    <div class="home-hero__top">
-      <p class="home-hero__copy home-hero__copy--left">
-        Beyond Vibe Coding is a weekly podcast for senior engineering leaders
-        navigating the impact of AI on how software gets built.
-      </p>
-
-      <section class="hero-lockup">
-        <img src="{{ '/assets/img/hero-lockup.svg' | relative_url }}"
-             alt="Beyond Vibe Coding — HMZE × Impala Search"
-             class="hero-lockup__image">
-      </section>
-
-      <p class="home-hero__copy home-hero__copy--right">
-        Hosted by Sebastian Heide-Meyer zu Erpen and André Neubauer in
-        partnership with Impala Search, Germany's leading technology and
-        executive search agency.
-      </p>
-    </div>
-
-    <p class="home-hero__intro">
-      Each episode brings together the leaders shaping the next era of
+  <section class="home-hero" aria-labelledby="home-title">
+    <h1 class="home-hero__lockup" id="home-title">
+      <img src="{{ '/assets/img/hero-lockup.svg' | relative_url }}"
+           alt="Beyond Vibe Coding — HMZE × Impala Search" width="538" height="787">
+    </h1>
+    <p class="home-hero__copy home-hero__intro">Beyond Vibe Coding is a weekly podcast for senior engineering leaders
+      navigating the impact of AI on how software gets built.</p>
+    <p class="home-hero__copy home-hero__hosts">Hosted by Sebastian Heide-Meyer zu Erpen and André Neubauer in
+      partnership with Impala Search, Germany's leading technology and
+      executive search agency.</p>
+    <p class="home-hero__copy home-hero__summary">Each episode brings together the leaders shaping the next era of
       engineering - from how teams are adopting AI, to what changes for
       product and architecture, to what stays unchanged when the tools
-      shift underneath us.
-    </p>
+      shift underneath us.</p>
   </section>
 
-  <!-- ═══════════════════════════════════════════════════════════
-       LATEST EPISODE — featured card
-       Cover image falls back to site.logo if cover_image not set.
-       Description truncated at 40 words; "Read more" links to post.
-       ═══════════════════════════════════════════════════════════ -->
-  {% if latest %}
-  <section class="home-latest">
-    <article class="episode-card episode-card--featured">
-
-      <div class="episode-card__media">
-        {% if latest.cover_image %}
-        <img class="episode-card__cover"
-             src="{{ latest.cover_image }}"
-             alt="{{ latest.title }}"
-             loading="eager">
-        {% elsif site.logo %}
-        <img class="episode-card__cover"
-             src="{{ site.logo | absolute_url }}"
-             alt="{{ site.title }}"
-             loading="eager">
-        {% endif %}
+  <section class="home-episodes" aria-labelledby="latest-episodes">
+    <header class="home-episodes__header">
+      <h2 class="section-title" id="latest-episodes">Latest episodes</h2>
+      <div class="home-episodes__tools">
+        <form class="home-search" action="{{ archive_url }}" method="get" role="search" data-site-search>
+          <label class="visually-hidden" for="home-query">Search episodes</label>
+          <input id="home-query" type="search" name="q" placeholder="Search episodes">
+          <button type="submit" aria-label="Search episodes">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>
+            </svg>
+          </button>
+        </form>
+        <a href="{{ archive_url }}" data-site-link>All episodes</a>
+        <a class="home-episodes__subscribe" href="#newsletter">Subscribe</a>
       </div>
+    </header>
 
-      <div class="episode-card__body">
-        <h2 class="episode-card__title">
-          <a href="{{ latest.url | relative_url }}">{% include episode-label.html post=latest %}</a>
-        </h2>
-        <p class="episode-card__date">{{ latest.date | date: "%B %-d, %Y" }}</p>
-        {% if latest.episode_url %}
-        <audio class="episode-card__audio" controls preload="none">
-          <source src="{{ latest.episode_url }}" type="audio/mpeg">
-          Your browser does not support the audio element.
-        </audio>
+    <div class="episode-grid">
+      {% for post in site.posts limit:6 %}
+      {% capture episode_label %}{% include episode-label.html post=post %}{% endcapture %}
+      {% assign episode_number = episode_label | split: ' - ' | first %}
+      {% assign episode_prefix = episode_number | append: ' - ' %}
+      {% assign episode_title = episode_label | remove_first: episode_prefix %}
+      {% assign episode_path = post.url | relative_url %}
+      {% assign cover = post.cover_image | default: site.logo %}
+      <article class="episode-card">
+        {% if cover %}
+        <a class="episode-artwork episode-card__artwork" href="{{ episode_path | escape }}" aria-label="{{ episode_label | escape }}" data-site-link>
+          <img src="{{ cover | relative_url | escape }}" alt="" decoding="async"{% if forloop.index > 3 %} loading="lazy"{% endif %}>
+        </a>
         {% endif %}
-        <p class="episode-card__desc">
-          {{ latest.content | strip_html | truncatewords: 40 }}
-        </p>
-        <a class="btn-cta" href="{{ latest.url | relative_url }}">{{ site.data.ui.read_more }}</a>
-      </div>
-
-    </article>
+        <div class="episode-card__caption">
+          <div class="episode-card__info">
+            <p class="episode-meta">
+              <span class="episode-meta__number">{{ episode_number | escape }}</span>
+              <span aria-hidden="true">·</span>
+              <time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%b %-d, %Y' }}</time>
+            </p>
+            <h3 class="episode-card__title"><a href="{{ episode_path | escape }}" data-site-link>{{ episode_title | escape }}</a></h3>
+          </div>
+          {% if post.episode_url %}
+          <a class="episode-play episode-play--round" href="{{ post.episode_url | escape }}"
+             data-play-episode="{{ episode_path | escape }}" aria-label="Play {{ post.title | escape }}">
+            <span class="play-icon" aria-hidden="true"></span>
+          </a>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
   </section>
-  {% endif %}
 
-  <!-- ═══════════════════════════════════════════════════════════
-       SUBSCRIBE — compact Substack newsletter embed. Width is capped
-       by CSS so the fixed 480px iframe never overflows on phones.
-       ═══════════════════════════════════════════════════════════ -->
-  <section class="home-subscribe">
+  <section class="home-subscribe" id="newsletter" aria-labelledby="newsletter-title">
+    <h2 class="section-title" id="newsletter-title">Subscribe</h2>
     <iframe class="home-subscribe__embed"
             src="https://beyondvibecoding.substack.com/embed"
             width="480" height="150"
@@ -99,77 +85,6 @@ layout: default
             frameborder="0" scrolling="no"
             title="Subscribe to Beyond Vibe Coding on Substack"></iframe>
   </section>
-
-  <!-- ═══════════════════════════════════════════════════════════
-       EPISODE LIST — accordion showing the 6 most recent episodes.
-       The latest episode is skipped (already shown in the featured
-       card above); the full back-catalogue lives in the archive.
-       No episode-number filter: the 6-row cap already keeps the
-       list to recent episodes, and a restarted season means episode
-       numbers are no longer unique / monotonic.
-       Figma reference: redesign/Beyond Vibe Coding - Website.png
-       (Figma MCP unavailable this session — measured from the
-       provided static export, not a live node inspection).
-
-       Label format "S.NN EP.NN - <title>" is rendered by the shared
-       _includes/episode-label.html partial (also used by the featured
-       card above) so both stay in sync.
-
-       <details>/<summary> provide native open/close semantics with
-       no JS required; assets/js/accordion.js progressively enhances
-       this to enforce "one row open at a time".
-       ═══════════════════════════════════════════════════════════ -->
-  <section class="home-accordion">
-    <div class="accordion" data-accordion>
-      {% assign accordion_count = 0 %}
-      {% for post in site.posts %}
-        {% if post.url == latest.url %}{% continue %}{% endif %}
-        {% if accordion_count >= 6 %}{% break %}{% endif %}
-        {% assign accordion_count = accordion_count | plus: 1 %}
-
-        <details class="accordion__item">
-          <summary class="accordion__summary">
-            <span class="accordion__label">{% include episode-label.html post=post %}</span>
-            <span class="accordion__icon" aria-hidden="true"></span>
-          </summary>
-          <div class="accordion__panel">
-            <div class="accordion__cover">
-              {% if post.cover_image %}
-              <img src="{{ post.cover_image }}" alt="" loading="lazy">
-              {% else %}
-              <div class="accordion__cover-placeholder" aria-hidden="true"></div>
-              {% endif %}
-            </div>
-            <div class="accordion__content">
-              <p class="accordion__desc">{{ post.content | strip_html | truncatewords: 50 }}</p>
-              <a class="accordion__readmore" href="{{ post.url | relative_url }}">{{ site.data.ui.read_more }}</a>
-              <div class="accordion__meta">
-                <div class="accordion__controls">
-                  {% if post.episode_url %}
-                  <a class="accordion__control" href="{{ post.episode_url }}" aria-label="Play episode" target="_blank" rel="noopener noreferrer">▶</a>
-                  {% endif %}
-                  <a class="accordion__control" href="{{ post.url | relative_url }}" aria-label="Open episode page">↗</a>
-                </div>
-                <nav class="accordion__platforms" aria-label="Listen on">
-                  {% assign players = site.data.social | where: "player", true %}
-                  {% for platform in players %}
-                  <a class="accordion__platform" href="{{ platform.url }}" aria-label="{{ platform.label }}" target="_blank" rel="noopener noreferrer">
-                    <img src="{{ platform.icon | relative_url }}" alt="" width="22" height="22">
-                  </a>
-                  {% endfor %}
-                </nav>
-              </div>
-            </div>
-          </div>
-        </details>
-
-      {% endfor %}
-    </div>
-    <a class="btn-cta home-accordion__cta" href="{{ '/archive/' | relative_url }}">{{ site.data.ui.view_more_episodes }}</a>
-  </section>
-
-  <script src="{{ '/assets/js/accordion.js' | relative_url }}" defer></script>
-
 </div>
 
 {% else %}

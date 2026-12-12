@@ -3,43 +3,36 @@ layout: default
 ---
 
 <div class="archive-page">
-
-  <!-- ══════════════════════════════════════════════════
-       PAGE HEADER — title + episode count
-       ══════════════════════════════════════════════════ -->
   <header class="archive-header">
-    <h1 class="archive-header__title">Archiv</h1>
-    <p class="archive-header__count">{{ site.posts | size }} Episoden</p>
+    <h1>All episodes</h1>
+    <form class="archive-search" data-archive-search role="search" action="{{ '/archive/' | relative_url }}" hidden>
+      <label for="episode-search">Search episodes</label>
+      <input id="episode-search" name="q" type="search" placeholder="Title, guest, or episode number">
+      <button type="submit">Search</button>
+    </form>
+    <p class="archive-results" role="status">{{ site.posts | size }} episodes</p>
   </header>
 
-  <!-- ══════════════════════════════════════════════════
-       EPISODE LIST — all episodes, grouped by year/month
-       No episode number filter (full back-catalogue).
-       Month variable reset on each new year to prevent
-       month headings from bleeding across year boundaries.
-       ══════════════════════════════════════════════════ -->
-  <section class="archive-episodes">
-    {% assign year = "" %}
-    {% assign month = "" %}
-    {% for post in site.posts %}
-      {% assign currentYear = post.date | date: "%Y" %}
-      {% assign currentMonth = post.date | date: "%B" %}
-
-      {% if currentYear != year %}
-      <h2 class="home-episodes__year" id="{{ currentYear }}">{{ currentYear }}</h2>
-      {% assign year = currentYear %}
-      {% assign month = "" %}
-      {% endif %}
-
-      {% if currentMonth != month %}
-      <h3 class="home-episodes__month" id="{{ currentYear }}-{{ currentMonth }}">{{ currentMonth }}</h3>
-      {% assign month = currentMonth %}
-      {% endif %}
-
-      <p class="home-episodes__item">
-        <a class="home-episodes__link" href="{{ post.url | relative_url }}">{% include episode-label.html post=post %}</a>
-      </p>
+  <p class="archive-empty" hidden>No episodes match your search.</p>
+  {% assign years = site.posts | group_by_exp: "post", "post.date | date: '%Y'" %}
+  {% for year in years %}
+  <section class="archive-group" data-archive-year aria-labelledby="{{ year.name }}">
+    <h2 id="{{ year.name }}">{{ year.name }}</h2>
+    {% assign months = year.items | group_by_exp: "post", "post.date | date: '%B'" %}
+    {% for month in months %}
+    <section class="archive-group" data-archive-month aria-labelledby="{{ year.name }}-{{ month.name }}">
+      <h3 id="{{ year.name }}-{{ month.name }}">{{ month.name }}</h3>
+      <ul>
+        {% for post in month.items %}
+        {% capture label %}{% include episode-label.html post=post %}{% endcapture %}
+        <li class="archive-item" data-search-title="{{ post.title | escape }}">
+          <a href="{{ post.url | relative_url }}" data-site-link>{{ label | escape }}</a>
+          <time class="archive-date" datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: "%b %-d, %Y" }}</time>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
     {% endfor %}
   </section>
-
+  {% endfor %}
 </div>
