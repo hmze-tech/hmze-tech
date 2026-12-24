@@ -40,3 +40,7 @@ node_modules/
 **/.impeccable/live/deferred-svelte-component-accepts.json
 **/.impeccable/live/*.png
 # impeccable-ignore-end
+
+# Impeccable context files. This repository is public, so they stay local.
+/PRODUCT.md
+/DESIGN.md
