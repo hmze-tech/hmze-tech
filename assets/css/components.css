@@ -554,7 +554,8 @@ a:hover > .episode-guest {
 }
 
 .post-hero__artwork {
-  width: 11rem;
+  width: min(80%, 16rem);
+  justify-self: center;
 }
 
 .post-hero__title {
@@ -918,7 +919,7 @@ a:hover > .episode-guest {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas: "track controls" "progress progress" "options options";
-  gap: 0 .5rem;
+  gap: .125rem .5rem;
   align-items: center;
   max-width: 100rem;
   margin-inline: auto;
@@ -975,7 +976,7 @@ a:hover > .episode-guest {
 .player-progress {
   display: grid;
   grid-area: progress;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: .5rem;
   min-width: 0;
@@ -993,24 +994,6 @@ a:hover > .episode-guest {
   flex-wrap: wrap;
   justify-content: end;
   justify-self: end;
-}
-
-/* Phones: one row until something plays, then the timeline; the other options
-   open on request. */
-@media (max-width: 41.99rem), (max-height: 30rem) {
-  .player[data-idle] :is(.player-progress, .player-options, [data-player-back], [data-player-forward]) {
-    display: none;
-  }
-}
-
-@media (max-width: 41.99rem) {
-  .player:not([data-expanded]) .player-options {
-    display: none;
-  }
-
-  .player-more[aria-expanded="true"] .player-icon {
-    transform: rotate(180deg);
-  }
 }
 
 .player-button {
@@ -1139,10 +1122,6 @@ a:hover > .episode-guest {
 }
 
 @media (min-width: 42rem) {
-  .player-more {
-    display: none;
-  }
-
   .player-inner {
     grid-template-columns: minmax(0, 1fr) auto auto;
     grid-template-areas: "track controls options" "progress progress progress";

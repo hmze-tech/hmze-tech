@@ -15,7 +15,7 @@ layout: default
 
   <header class="post-hero">
     <div class="episode-artwork post-hero__artwork">
-      {% include cover.html src=page.cover_image sizes="(min-width: 62rem) 320px, (min-width: 40rem) 30vw, 176px" priority=true %}
+      {% include cover.html src=page.cover_image sizes="(min-width: 62rem) 320px, (min-width: 40rem) 30vw, 256px" priority=true %}
     </div>
     <div class="post-hero__body">
       {% include episode-meta.html post=page %}

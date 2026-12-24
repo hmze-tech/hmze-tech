@@ -26,7 +26,6 @@ function mountPlayer(dock) {
   const message = control('message');
   const retry = control('retry');
   const fallback = control('fallback');
-  const more = control('more');
   const mediaSession = navigator.mediaSession;
   const canShare = Boolean(navigator.share || navigator.clipboard?.writeText);
   const playLinkSelector = 'a[data-play-episode]';
@@ -266,7 +265,6 @@ function mountPlayer(dock) {
       if (time === null && startAt) notify(`Resuming at ${formatTime(startAt)}.`);
       audio.src = current.audio;
     }
-    dock.removeAttribute('data-idle');
     if (restartSession) setMediaMetadata();
     setPhase('loading');
     audio.play().then(() => {
@@ -524,10 +522,6 @@ function mountPlayer(dock) {
   volume.addEventListener('input', () => {
     audio.volume = volume.valueAsNumber;
     audio.muted = false;
-  });
-  more.addEventListener('click', () => {
-    const expanded = dock.toggleAttribute('data-expanded');
-    more.setAttribute('aria-expanded', expanded);
   });
   share.hidden = !canShare;
   share.addEventListener('click', () => shareEpisode(current));
