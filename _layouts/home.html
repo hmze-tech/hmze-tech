@@ -3,10 +3,6 @@ layout: default
 ---
 
 {% assign archive_url = '/archive/' | relative_url %}
-{% capture summary %}Each episode brings together the leaders shaping the next era of
-  engineering - from how teams are adopting AI, to what changes for
-  product and architecture, to what stays unchanged when the tools
-  shift underneath us.{% endcapture %}
 
 <div class="page-home">
   <section class="home-hero" aria-labelledby="home-title">
@@ -19,8 +15,10 @@ layout: default
     <p class="home-hero__copy home-hero__hosts">Hosted by Sebastian Heide-Meyer zu Erpen and André Neubauer in
       partnership with Impala Search, Germany's leading technology and
       executive search agency.</p>
-    {% comment %} Shown in wide windows only; narrow ones show the summary further down. {% endcomment %}
-    <p class="home-hero__copy home-hero__summary">{{ summary }}</p>
+    <p class="home-hero__copy home-hero__summary">Each episode brings together the leaders shaping the next era of
+      engineering - from how teams are adopting AI, to what changes for
+      product and architecture, to what stays unchanged when the tools
+      shift underneath us.</p>
   </section>
 
   <section class="home-episodes" aria-labelledby="latest-episodes">
@@ -63,12 +61,6 @@ layout: default
       {% endfor %}
     </div>
     <p class="home-episodes__more"><a class="button" href="{{ archive_url }}" data-site-link>{{ site.data.ui.all_episodes }}</a></p>
-  </section>
-
-  <section class="home-follow" aria-labelledby="follow-title">
-    <h2 class="section-title" id="follow-title">Follow the show</h2>
-    <p class="home-follow__copy">{{ summary }}</p>
-    {% include platforms.html label="Follow the show" %}
   </section>
 
   <section class="home-subscribe" id="newsletter" aria-labelledby="newsletter-title">

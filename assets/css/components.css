@@ -265,10 +265,6 @@ a:hover > .episode-guest {
   color: var(--color-text);
 }
 
-.home-hero__summary {
-  display: none;
-}
-
 @media (min-width: 52rem) {
   .home-hero {
     display: grid;
@@ -303,7 +299,6 @@ a:hover > .episode-guest {
   }
 
   .home-hero__summary {
-    display: block;
     grid-area: summary;
     max-width: 34rem;
     margin-top: 1rem;
@@ -311,12 +306,10 @@ a:hover > .episode-guest {
 }
 
 .home-episodes,
-.home-follow,
 .home-subscribe {
   padding-block: var(--section-space);
 }
 
-.home-follow,
 .home-subscribe {
   border-top: 1px solid var(--color-rule);
 }
@@ -493,29 +486,15 @@ a:hover > .episode-guest {
   }
 }
 
-.home-follow__copy {
-  max-width: 65ch;
-  margin-block: .75rem;
-}
-
 .home-subscribe {
   scroll-margin-top: 1rem;
 }
 
 @media (min-width: 52rem) {
-  .home-follow,
   .home-subscribe {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     column-gap: clamp(1.5rem, 5vw, 4rem);
-  }
-
-  .home-follow > :not(h2) {
-    grid-column: 2;
-  }
-
-  .home-follow__copy {
-    display: none;
   }
 }
 
