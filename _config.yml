@@ -12,3 +12,17 @@ color-scheme: dark
 theme_color: "#f9f9f6"
 
 plugins: []
+
+# A custom exclude list replaces the GitHub Pages defaults, so those are repeated here.
+exclude:
+  - CNAME
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor/bundle/
+  - vendor/cache/
+  - vendor/gems/
+  - vendor/ruby/
+  # Working notes for Claude Code (Impeccable)
+  - PRODUCT.md
+  - DESIGN.md
