@@ -863,9 +863,41 @@ a:hover > .episode-guest {
 @media (min-width: 48rem) {
   .archive-item__info {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto 5.5rem 3.25rem;
     align-items: baseline;
-    gap: 1.5rem;
+    gap: .75rem;
+  }
+
+  /* One column per detail: number, title, language, date, length. */
+  .archive-item .episode-meta {
+    display: contents;
+  }
+
+  .archive-item__info > *,
+  .archive-item .episode-meta > * {
+    grid-row: 1;
+  }
+
+  .archive-item .episode-meta__number {
+    grid-column: 1;
+  }
+
+  .archive-item__title {
+    grid-column: 2;
+  }
+
+  .archive-item .episode-meta__language {
+    grid-column: 3;
+  }
+
+  .archive-item .episode-meta__date {
+    grid-column: 4;
+    text-align: end;
+  }
+
+  .archive-item .episode-meta__length {
+    grid-column: 5;
+    text-align: end;
   }
 }
 
