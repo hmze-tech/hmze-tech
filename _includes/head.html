@@ -10,6 +10,13 @@
   navigation (og:*, twitter:*).
 {%- endcomment -%}
 {% capture seo %}{% seo %}{% endcapture %}
+{%- if page.episode_url -%}
+  {%- comment -%} Shared titles start with the topic, not with "#S2.29". {%- endcomment -%}
+  {%- assign marker = page.title | split: " " | first | escape | append: " " -%}
+  {%- assign marked_content = 'content="' | append: marker -%}
+  {%- assign marked_title = '<title>' | append: marker -%}
+  {%- assign seo = seo | replace: marked_content, 'content="' | replace: marked_title, '<title>' -%}
+{%- endif -%}
 {{ seo | replace: '<meta name="twitter:card" content="summary" />', '<meta name="twitter:card" content="summary_large_image" />' }}
 {%- assign share_image = "/assets/img/share.png" -%}
 {%- assign share_wide = true -%}

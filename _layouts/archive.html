@@ -14,7 +14,7 @@ layout: default
   </header>
 
   <div class="archive-empty" hidden>
-    <p>No episode matches your search. Try a guest, a company or an episode number such as S2.05.</p>
+    <p>No episode matches your search. Try a guest, a company or an episode number such as EP.29 or S.02 EP.05.</p>
     <button class="button" type="button" data-archive-clear>{{ site.data.ui.clear_search }}</button>
   </div>
   {% assign years = site.posts | group_by_exp: "post", "post.date | date: '%Y'" %}
@@ -28,7 +28,7 @@ layout: default
       <ul>
         {% for post in month.items %}
         {% include episode-parts.html post=post %}
-        <li class="archive-item" data-search-title="{{ post.title | escape }}" data-search-label="{{ ep_label | escape }}">
+        <li class="archive-item" data-search-title="{{ post.title | escape }}" data-search-label="{{ ep_label | escape }}" data-search-year="{{ year.name }}">
           {% if post.episode_url %}
           <a class="episode-play" href="{{ post.episode_url | escape }}"
              data-play-episode="{{ post.url | relative_url | escape }}" aria-label="{{ site.data.ui.play }} {{ ep_label | escape }}">{% include play-icon.html %}</a>

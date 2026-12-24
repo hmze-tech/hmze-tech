@@ -8,6 +8,17 @@
   ].join(',');
   const searchText = (value) => value.normalize('NFKD').toLowerCase()
     .replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  // Ways people ask for an episode or season: "episode 29", "ep29", "#29",
+  // "Folge 12", "season 2", "2026".
+  const shortQuery = (query) => {
+    // "#011" stays a title search: that is how first-season titles begin.
+    const episode = /^(?:ep(?:isode)?\.?\s*0*|folge\s*0*|#(?!0))(\d{1,3})$/i.exec(query);
+    if (episode) return (row) => row.number?.split('.')[1] === episode[1];
+    const season = /^(?:season|staffel|s\.?)\s*0*(\d{1,2})$/i.exec(query);
+    if (season) return (row) => row.number?.split('.')[0] === season[1];
+    if (/^20\d\d$/.test(query)) return (row) => row.year === query;
+    return null;
+  };
   const episodeNumber = (label) => {
     const match = /^#?s\.?\s*(\d+)\s*(?:\.|ep\.?)\s*(\d+)\b/i.exec(label);
     return match && { key: `${Number(match[1])}.${Number(match[2])}`, length: match[0].length };
@@ -30,6 +41,7 @@
             row,
             title: searchText(`${row.dataset.searchTitle} ${label}`),
             number: episodeNumber(label)?.key,
+            year: row.dataset.searchYear,
           };
         }),
       })),
@@ -40,13 +52,15 @@
       const number = episodeNumber(query);
       const exactNumber = number?.length === query.length ? number.key : null;
       const terms = exactNumber ? [] : searchText(query).split(' ').filter(Boolean);
+      const short = shortQuery(query);
       let count = 0;
       for (const { year, months } of years) {
         const yearStart = count;
         for (const { month, rows } of months) {
           const monthStart = count;
-          for (const { row, title, number } of rows) {
-            const matches = exactNumber ? number === exactNumber : terms.every((term) => title.includes(term));
+          for (const entry of rows) {
+            const { row, title, number } = entry;
+            const matches = short ? short(entry) : exactNumber ? number === exactNumber : terms.every((term) => title.includes(term));
             row.hidden = !matches;
             if (matches) count++;
           }
@@ -93,15 +107,35 @@
   let main = document.querySelector(mainSelector);
   let archive = mountArchive(main);
   let renderedPath = location.pathname;
+
+  // The browser cannot restore the scroll position after "back", because the
+  // page content arrives later. So each history entry gets a key, and the last
+  // position under that key is kept until the tab is closed.
+  const scrollPositions = new Map();
+  let entryKey;
+  const newEntry = () => ({ ...history.state, scrollKey: `${Date.now()}-${Math.random()}` });
+  if (!history.state?.scrollKey) history.replaceState(newEntry(), '');
+  entryKey = history.state.scrollKey;
+  history.scrollRestoration = 'manual';
+  // Reloading and returning from another website stay the browser's job.
+  window.addEventListener('pagehide', () => { history.scrollRestoration = 'auto'; });
+  window.addEventListener('pageshow', () => { history.scrollRestoration = 'manual'; });
+  const rememberScroll = () => scrollPositions.set(entryKey, window.scrollY);
+  const pushEntry = (url) => {
+    rememberScroll();
+    history.pushState(newEntry(), '', url);
+    entryKey = history.state.scrollKey;
+  };
   let pending;
   archive?.apply(new URL(location.href));
 
-  function showDestination(url, focusSearch) {
+  function showDestination(url, focusSearch, scrollTop = 0) {
     archive?.apply(url);
     const search = archive && focusSearch;
     (search ? archive.input : main).focus({ preventScroll: true });
     const fragment = url.hash && document.getElementById(decodeURIComponent(url.hash.slice(1)));
-    if (fragment) fragment.scrollIntoView({ behavior: 'instant' });
+    if (scrollTop) window.scrollTo({ top: scrollTop, left: 0, behavior: 'instant' });
+    else if (fragment) fragment.scrollIntoView({ behavior: 'instant' });
     else if (search) archive.input.scrollIntoView({ block: 'center', behavior: 'instant' });
     else window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }
@@ -109,12 +143,18 @@
   // Replace only the statically rendered page, never the audio dock or its media node.
   async function navigate(url, { pop = false, focusSearch = false } = {}) {
     pending?.abort();
+    if (pop) {
+      rememberScroll();
+      entryKey = history.state?.scrollKey;
+    }
+    const scrollTop = pop ? scrollPositions.get(entryKey) : 0;
     if (url.pathname === renderedPath) {
       if (!pop) {
-        if (url.href !== location.href) history.pushState(null, '', url);
+        if (url.href !== location.href) pushEntry(url);
         showDestination(url, focusSearch);
       } else {
         archive?.apply(url);
+        window.scrollTo({ top: scrollTop ?? 0, left: 0, behavior: 'instant' });
       }
       return;
     }
@@ -135,7 +175,7 @@
       const next = page.querySelector(mainSelector);
       if (!next) throw new Error('Expected the podcast page layout');
 
-      if (!pop) history.pushState(null, '', destination);
+      if (!pop) pushEntry(destination);
       else if (destination.href !== location.href) history.replaceState(history.state, '', destination);
       main.replaceWith(next);
       main = next;
@@ -148,8 +188,9 @@
         if (link.pathname === renderedPath) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
       }
-      showDestination(destination, focusSearch);
+      // The player measures and extends the page first, then it is scrolled.
       document.dispatchEvent(new Event('podcast:navigated'));
+      showDestination(destination, focusSearch, scrollTop);
       if (typeof window.ga === 'function') {
         window.ga('send', 'pageview', { page: destination.pathname + destination.search, title: page.title });
       }

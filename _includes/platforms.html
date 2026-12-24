@@ -2,8 +2,10 @@
   Row of platform links with names.
   Usage: {% include platforms.html label="…" %}           all platforms
          {% include platforms.html label="…" apps=true %} listening apps only
+         {% include platforms.html label="…" lead="…" %}  with visible text in front
 {%- endcomment -%}
 <nav class="platform-links platform-links--named" aria-label="{{ include.label | escape }}">
+  {% if include.lead %}<span class="platform-links__lead">{{ include.lead | escape }}</span>{% endif %}
   {% for platform in site.data.social %}
   {% if include.apps and platform.player != true %}{% continue %}{% endif %}
   <a class="platform-link" href="{{ platform.url | escape }}" aria-label="{{ platform.label | escape }}" target="_blank" rel="noopener noreferrer">

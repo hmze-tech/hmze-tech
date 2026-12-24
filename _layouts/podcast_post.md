@@ -29,7 +29,7 @@ layout: default
         </a>
         {% endif %}
         <button class="button" type="button" data-share-episode="{{ page.url | relative_url | escape }}" hidden>{{ site.data.ui.share_episode }}</button>
-        {% include platforms.html label="Find the show on podcast platforms" apps=true %}
+        {% include platforms.html label="Follow the show on podcast platforms" lead="Follow the show on" apps=true %}
       </div>
     </div>
   </header>

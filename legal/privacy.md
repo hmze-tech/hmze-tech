@@ -32,6 +32,10 @@ Episode images are stored on the website itself. An image that has just been pub
 
 The audio loads only when you press play or download. It comes from Riverside (api.riverside.com, api.riverside.fm) or, for older episodes, from Google Cloud Storage (storage.googleapis.com). [Data processed, including Riverside's download statistics, purpose, legal basis, contract, transfer]
 
+## Listening position
+
+After you press play, the website remembers in your browser (localStorage, entry "bvc-listening") which episode you played last and how far you got, so that you can continue there. This information stays on your device. Clearing the website data in your browser deletes it. [Legal basis, § 25 TDDDG]
+
 ## Transcripts
 
 A transcript loads from Riverside (hosting-media.riverside.com) only when you open it. [Legal basis]

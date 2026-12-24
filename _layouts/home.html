@@ -23,6 +23,8 @@ layout: default
         {% include play-icon.html %}
         <span data-play-label="{{ site.data.ui.play_latest_noun }}">{{ site.data.ui.play }} {{ site.data.ui.play_latest_noun }}</span>
       </a>
+      {% include episode-parts.html post=latest %}
+      <p class="home-hero__latest"{% if ep_lang != "" %} lang="{{ ep_lang }}"{% endif %}><a href="{{ latest.url | relative_url | escape }}" data-site-link>{% include episode-name.html %}</a></p>
       {% endif %}
       {% include platforms.html label="Listen on a podcast platform" apps=true %}
     </div>
