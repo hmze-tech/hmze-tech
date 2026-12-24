@@ -256,18 +256,13 @@ a:hover > .episode-guest {
   max-width: 65ch;
   margin: .5rem auto 0;
   color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.55;
 }
 
 .home-hero__intro {
   margin-top: 1rem;
   color: var(--color-text);
-  font-size: 1.0625rem;
-  line-height: 1.45;
-}
-
-.home-hero__hosts {
-  font-size: .9375rem;
-  line-height: 1.5;
 }
 
 .home-hero__summary {
@@ -305,7 +300,6 @@ a:hover > .episode-guest {
 
   .home-hero__copy {
     font-size: .9375rem;
-    line-height: 1.55;
   }
 
   .home-hero__summary {
@@ -340,10 +334,6 @@ a:hover > .episode-guest {
 
   .home-hero__intro {
     margin-top: .75rem;
-  }
-
-  .home-hero__hosts {
-    font-size: var(--text-sm);
   }
 
   .home-episodes {
