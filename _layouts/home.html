@@ -3,7 +3,6 @@ layout: default
 ---
 
 {% assign archive_url = '/archive/' | relative_url %}
-{% assign latest = site.posts | first %}
 
 <div class="page-home">
   <section class="home-hero" aria-labelledby="home-title">
@@ -17,15 +16,6 @@ layout: default
       partnership with Impala Search, Germany's leading technology and
       executive search agency.</p>
     <div class="home-hero__actions">
-      {% if latest.episode_url %}
-      <a class="button button--primary" href="{{ latest.episode_url | escape }}"
-         data-play-episode="{{ latest.url | relative_url | escape }}" aria-label="{{ site.data.ui.play }} {{ site.data.ui.play_latest_noun }}: {{ latest.title | escape }}">
-        {% include play-icon.html %}
-        <span data-play-label="{{ site.data.ui.play_latest_noun }}">{{ site.data.ui.play }} {{ site.data.ui.play_latest_noun }}</span>
-      </a>
-      {% include episode-parts.html post=latest %}
-      <p class="home-hero__latest"{% if ep_lang != "" %} lang="{{ ep_lang }}"{% endif %}><a href="{{ latest.url | relative_url | escape }}" data-site-link>{% include episode-name.html %}</a></p>
-      {% endif %}
       {% include platforms.html label="Listen on a podcast platform" apps=true %}
     </div>
   </section>

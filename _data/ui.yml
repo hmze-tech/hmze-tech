@@ -7,7 +7,6 @@ latest_episodes: latest episodes
 # player.js swaps the verb (play / pause / cancel loading) in front of the noun.
 play: play
 play_noun: episode
-play_latest_noun: latest episode
 share_episode: share episode
 older_episode: older episode
 newer_episode: newer episode

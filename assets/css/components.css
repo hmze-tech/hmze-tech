@@ -270,22 +270,6 @@ a:hover > .episode-guest {
   line-height: 1.5;
 }
 
-.home-hero__latest {
-  flex-basis: 100%;
-  order: 1;
-  font-size: var(--text-sm);
-  line-height: 1.4;
-}
-
-.home-hero__latest a {
-  display: inline-block;
-  padding-block: .25rem;
-}
-
-.home-hero__actions .platform-links {
-  order: 2;
-}
-
 .home-hero__actions {
   display: flex;
   flex-wrap: wrap;
@@ -329,12 +313,6 @@ a:hover > .episode-guest {
   .home-hero__actions {
     grid-area: actions;
     margin-top: 1.25rem;
-  }
-
-  .home-hero__latest {
-    flex-basis: auto;
-    max-width: 24rem;
-    text-align: left;
   }
 }
 
