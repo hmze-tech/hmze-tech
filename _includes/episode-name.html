@@ -1,0 +1,5 @@
+{%- comment -%} Needs ep_title and ep_guest from episode-parts.html. {%- endcomment -%}
+<span class="episode-name">{{ ep_title | escape }}</span>
+{%- if ep_guest != "" -%}
+<span class="visually-hidden"> - </span><span class="episode-guest">{{ ep_guest | escape }}</span>
+{%- endif -%}

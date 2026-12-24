@@ -1,0 +1,33 @@
+{%- comment -%}
+  Splits a post into the parts the layouts show. Sets, in the calling template:
+
+    ep_label    "S.02 EP.29 - Title - Guest (Company)", as episode-label.html
+    ep_number   "S.02 EP.29"
+    ep_title    everything before the last " - " of the title
+    ep_guest    everything after it, usually the guest; empty without a " - "
+    ep_minutes  length in minutes; empty when the feed has not supplied it
+    ep_lang     "de" for German episodes, otherwise empty (the page is English)
+
+  The feed has no language field, so German is recognised by three words that
+  occur in German notes and not in English ones.
+
+  Usage: {% include episode-parts.html post=post %}
+{%- endcomment -%}
+{%- capture ep_label -%}{% include episode-label.html post=include.post %}{%- endcapture -%}
+{%- assign _ep_parts = ep_label | split: " - " -%}
+{%- assign ep_number = _ep_parts | first -%}
+{%- assign _ep_parts = _ep_parts | shift -%}
+{%- assign ep_guest = "" -%}
+{%- if _ep_parts.size > 1 -%}
+  {%- assign ep_guest = _ep_parts | last -%}
+  {%- assign _ep_parts = _ep_parts | pop -%}
+{%- endif -%}
+{%- assign ep_title = _ep_parts | join: " - " -%}
+{%- assign ep_minutes = "" -%}
+{%- if include.post.episode_length -%}
+  {%- assign ep_minutes = include.post.episode_length | divided_by: 60.0 | round -%}
+{%- endif -%}
+{%- assign ep_lang = "" -%}
+{%- if include.post.content contains " und " or include.post.content contains " wir " or include.post.content contains " das " -%}
+  {%- assign ep_lang = "de" -%}
+{%- endif -%}

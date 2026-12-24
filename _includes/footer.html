@@ -2,8 +2,19 @@
 <footer class="site-footer">
   <div class="site-footer__inner">
     <nav class="site-footer__nav" aria-label="Footer navigation">
-      <a class="site-footer__nav-link" href="{{ '/' | relative_url }}" data-site-link{% if footer_path == '/' %} aria-current="page"{% endif %}>latest episodes</a>
-      <a class="site-footer__nav-link" href="{{ '/archive/' | relative_url }}" data-site-link{% if footer_path == '/archive/' %} aria-current="page"{% endif %}>episode archive</a>
+      <a class="site-footer__nav-link" href="{{ '/' | relative_url }}" data-site-link{% if footer_path == '/' %} aria-current="page"{% endif %}>{{ site.data.ui.latest_episodes }}</a>
+      <a class="site-footer__nav-link" href="{{ '/archive/' | relative_url }}" data-site-link{% if footer_path == '/archive/' %} aria-current="page"{% endif %}>{{ site.data.ui.all_episodes }}</a>
+      {%- comment -%}
+        The legal links appear by themselves once the pages in legal/ are
+        published (see the note at the top of each file).
+      {%- endcomment -%}
+      {% assign legal_pages = "/impressum/,/privacy/" | split: "," %}
+      {% for legal_url in legal_pages %}
+      {% assign legal_page = site.pages | where: "url", legal_url | first %}
+      {% if legal_page %}
+      <a class="site-footer__nav-link" href="{{ legal_url | relative_url }}" data-site-link{% if footer_path == legal_url %} aria-current="page"{% endif %}>{{ legal_page.link_text }}</a>
+      {% endif %}
+      {% endfor %}
     </nav>
 
     <div class="site-footer__lockup">

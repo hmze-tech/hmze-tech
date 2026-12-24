@@ -1,11 +1,39 @@
 <meta charset="UTF-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- theme-color matches --color-bg-page (--color-white-warm) in tokens.css -->
+<!-- theme-color matches --color-bg-page in tokens.css -->
 <meta name="theme-color" content="{{ site.theme_color | default: '#f9f9f6' }}">
 
-{% seo %}
+{%- comment -%}
+  The seo tag only knows images set in a page's front matter, and episode
+  images come from the feed. So the share image is added here, and the card
+  type corrected to match. Every tag stays inside what site.js swaps on
+  navigation (og:*, twitter:*).
+{%- endcomment -%}
+{% capture seo %}{% seo %}{% endcapture %}
+{{ seo | replace: '<meta name="twitter:card" content="summary" />', '<meta name="twitter:card" content="summary_large_image" />' }}
+{%- assign share_image = "/assets/img/share.png" -%}
+{%- assign share_wide = true -%}
+{%- if page.cover_image -%}
+  {%- assign share_key = page.cover_image | split: "/" | last | split: "." | first -%}
+  {%- assign share_path = "/assets/img/covers/" | append: share_key | append: "-share.jpg" -%}
+  {%- assign share_file = site.static_files | where: "path", share_path | first -%}
+  {%- if share_file -%}
+    {%- assign share_image = share_path -%}
+  {%- else -%}
+    {%- assign share_image = page.cover_image -%}
+    {%- assign share_wide = false -%}
+  {%- endif -%}
+{%- endif %}
+<meta property="og:image" content="{{ share_image | absolute_url | escape }}">
+{% if share_wide %}<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+{% endif %}<meta property="og:image:alt" content="{{ page.title | default: site.title | escape }}">
+<meta name="twitter:image" content="{{ share_image | absolute_url | escape }}">
 
+{% assign rss = site.data.social | where: "id", "rss" | first %}
+<link rel="alternate" type="application/rss+xml" title="{{ site.title | escape }}" href="{{ rss.url | escape }}">
+
+<link rel="preload" href="{{ '/assets/fonts/hanken-grotesk-latin.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}">
 
 {% include head-custom.html %}

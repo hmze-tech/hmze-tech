@@ -1,4 +1,4 @@
-<section class="player" aria-label="Podcast player" data-player hidden>
+<section class="player" aria-label="Podcast player" data-player data-idle hidden>
   <audio preload="none"></audio>
   <div class="player-inner">
     <div class="player-track">
@@ -28,8 +28,13 @@
       <span class="player-time" data-player-elapsed aria-hidden="true">0:00</span>
       <input type="range" min="0" max="1" step="1" value="0" data-player-seek aria-label="Playback position" disabled>
       <span class="player-time" data-player-duration aria-hidden="true">–:––</span>
+      <button class="player-button player-more" type="button" data-player-more aria-expanded="false" aria-controls="player-options" aria-label="More player options">
+        <svg class="player-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="m6 15 6-6 6 6"/>
+        </svg>
+      </button>
     </div>
-    <div class="player-options">
+    <div class="player-options" id="player-options">
       <select class="player-speed" data-player-speed aria-label="Playback speed">
         <option value="0.75">0.75×</option>
         <option value="1" selected>1×</option>
@@ -61,6 +66,8 @@
   </div>
   <div class="player-status" data-player-status hidden>
     <span role="status" data-player-message></span>
-    <button type="button" data-player-retry hidden>Retry</button>
+    <button type="button" data-player-retry hidden>retry</button>
+    {% assign fallback = site.data.social | where: "player", true | first %}
+    <a href="{{ fallback.url | escape }}" target="_blank" rel="noopener noreferrer" data-player-fallback hidden>listen on {{ fallback.name | escape }}</a>
   </div>
 </section>

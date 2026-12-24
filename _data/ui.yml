@@ -2,6 +2,17 @@
 # Lowercase, on-brand. Referenced as {{ site.data.ui.<key> }}.
 # Only action links live here; platform-follow buttons, headings, and
 # proper nouns are intentionally excluded.
-read_more: read more
 all_episodes: all episodes
-view_more_episodes: view more episodes
+latest_episodes: latest episodes
+# player.js swaps the verb (play / pause / cancel loading) in front of the noun.
+play: play
+play_noun: episode
+play_latest_noun: latest episode
+share_episode: share episode
+older_episode: older episode
+newer_episode: newer episode
+clear_search: clear search
+newsletter: sign up by email
+newsletter_more: get the newsletter
+newsletter_url: https://beyondvibecoding.substack.com/subscribe
+newsletter_embed: https://beyondvibecoding.substack.com/embed

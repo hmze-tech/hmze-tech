@@ -1,6 +1,9 @@
 website_url: /
-title: HMZE
+title: Beyond Vibe Coding
+tagline: the podcast about the future of software development
 description: Beyond Vibe Coding - the podcast about the future of software development
+# The feed at /feed/ keeps the title its subscribers know.
+feed_title: HMZE
 feed_url: feed/
 feed_lang: en
 feed_since: Fri, 05 Feb 2021 00:00 +0000
@@ -8,7 +11,6 @@ logo: /assets/img/logo.jpeg
 feed_owner: Sebastian Heide-Meyer zu Erpen and André Neubauer
 feed_contact: podcast@hmze.tech
 
-color-scheme: dark
 theme_color: "#f9f9f6"
 
 plugins: []
@@ -23,6 +25,10 @@ exclude:
   - vendor/cache/
   - vendor/gems/
   - vendor/ruby/
+  - scripts
+  - HowTo
+  - _Gemfile._lock
   # Working notes for Claude Code (Impeccable)
   - PRODUCT.md
   - DESIGN.md
+  - .impeccable

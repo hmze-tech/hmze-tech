@@ -25,7 +25,7 @@
       months: Array.from(year.querySelectorAll('[data-archive-month]'), (month) => ({
         month,
         rows: Array.from(month.querySelectorAll('[data-search-title]'), (row) => {
-          const label = row.querySelector('a').textContent;
+          const label = row.dataset.searchLabel;
           return {
             row,
             title: searchText(`${row.dataset.searchTitle} ${label}`),
@@ -72,6 +72,12 @@
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       saveQuery();
+    });
+    main.querySelector('[data-archive-clear]').addEventListener('click', () => {
+      input.value = '';
+      updateResults();
+      saveQuery();
+      input.focus();
     });
     form.hidden = false;
 
@@ -166,6 +172,54 @@
     event.preventDefault();
     navigate(url, { focusSearch: url.searchParams.get('q') === '' });
   });
+
+  // Loads the Substack form in place, only when the visitor asks for it.
+  document.addEventListener('click', (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[data-newsletter-open]');
+    if (!link) return;
+    event.preventDefault();
+    const frame = document.createElement('iframe');
+    frame.src = link.dataset.newsletterOpen;
+    frame.title = 'Subscribe to Beyond Vibe Coding on Substack';
+    link.closest('[data-newsletter]').replaceChildren(frame);
+    frame.focus();
+  });
+
+  // Transcripts are plain text files with one "Speaker: words" paragraph each.
+  async function loadTranscript(details) {
+    const target = details.querySelector('[data-transcript-text]');
+    const status = details.querySelector('[data-transcript-status]');
+    if (target.childElementCount || details.dataset.loading) return;
+    details.dataset.loading = 'true';
+    status.textContent = 'Loading transcript…';
+    try {
+      const response = await fetch(details.dataset.transcript);
+      if (!response.ok) throw new Error('Transcript not available');
+      const paragraphs = (await response.text()).split(/\n\s*\n/).map((text) => text.trim()).filter(Boolean);
+      target.replaceChildren(...paragraphs.map((text) => {
+        const paragraph = document.createElement('p');
+        const speaker = /^([^:\n]{2,40}):\s+/.exec(text);
+        if (speaker) {
+          const name = document.createElement('strong');
+          name.textContent = `${speaker[1]}: `;
+          paragraph.append(name);
+        }
+        paragraph.append(text.slice(speaker ? speaker[0].length : 0));
+        return paragraph;
+      }));
+      status.textContent = '';
+    } catch {
+      status.textContent = 'The transcript could not be loaded. Use the text file above, or close and reopen this section to try again.';
+    } finally {
+      delete details.dataset.loading;
+    }
+  }
+
+  // "toggle" does not bubble, so it is caught on the way down.
+  document.addEventListener('toggle', (event) => {
+    if (event.target.matches('details[data-transcript]') && event.target.open) loadTranscript(event.target);
+  }, true);
 
   document.addEventListener('submit', (event) => {
     const form = event.target.closest('form[data-site-search]');

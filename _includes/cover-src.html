@@ -1,0 +1,19 @@
+{%- comment -%}
+  Sets cover_small / cover_large to the resized local copies of an episode
+  cover (scripts/generate-covers.js), or to the original when there is no copy
+  yet. cover_resized tells the two cases apart.
+
+  Usage: {% include cover-src.html src=post.cover_image %}
+{%- endcomment -%}
+{%- assign cover_original = include.src | default: site.logo -%}
+{%- assign _cover_key = cover_original | split: "/" | last | split: "." | first -%}
+{%- assign cover_base = "/assets/img/covers/" | append: _cover_key -%}
+{%- assign _cover_path = cover_base | append: "-360.webp" -%}
+{%- assign cover_resized = site.static_files | where: "path", _cover_path | first -%}
+{%- if cover_resized -%}
+  {%- assign cover_small = _cover_path | relative_url -%}
+  {%- assign cover_large = cover_base | append: "-720.webp" | relative_url -%}
+{%- else -%}
+  {%- assign cover_small = cover_original | relative_url -%}
+  {%- assign cover_large = cover_small -%}
+{%- endif -%}

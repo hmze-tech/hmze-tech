@@ -1,0 +1,9 @@
+{%- comment -%}
+  The Substack form loads only when asked for: until then the visitor's browser
+  has no contact with Substack. Without JavaScript the link opens Substack.
+{%- endcomment -%}
+<div class="newsletter" data-newsletter>
+  <a class="button" href="{{ site.data.ui.newsletter_url }}" target="_blank" rel="noopener"
+     data-newsletter-open="{{ site.data.ui.newsletter_embed }}">{{ site.data.ui.newsletter }}</a>
+  <p class="newsletter__note">The form is provided by Substack and loads when you select the button.</p>
+</div>

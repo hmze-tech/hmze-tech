@@ -4,34 +4,43 @@ layout: default
 
 <div class="archive-page">
   <header class="archive-header">
-    <h1>All episodes</h1>
+    <h1 class="page-title">All episodes</h1>
     <form class="archive-search" data-archive-search role="search" action="{{ '/archive/' | relative_url }}" hidden>
       <label for="episode-search">Search episodes</label>
       <input id="episode-search" name="q" type="search" placeholder="Title, guest, or episode number">
-      <button type="submit">Search</button>
+      <button class="button" type="submit">search</button>
     </form>
     <p class="archive-results" role="status">{{ site.posts | size }} episodes</p>
   </header>
 
-  <p class="archive-empty" hidden>No episodes match your search.</p>
+  <div class="archive-empty" hidden>
+    <p>No episode matches your search. Try a guest, a company or an episode number such as S2.05.</p>
+    <button class="button" type="button" data-archive-clear>{{ site.data.ui.clear_search }}</button>
+  </div>
   {% assign years = site.posts | group_by_exp: "post", "post.date | date: '%Y'" %}
   {% for year in years %}
   <section class="archive-group" data-archive-year aria-labelledby="{{ year.name }}">
     <h2 id="{{ year.name }}">{{ year.name }}</h2>
     {% assign months = year.items | group_by_exp: "post", "post.date | date: '%B'" %}
     {% for month in months %}
-    <section class="archive-group" data-archive-month aria-labelledby="{{ year.name }}-{{ month.name }}">
+    <div class="archive-group" data-archive-month>
       <h3 id="{{ year.name }}-{{ month.name }}">{{ month.name }}</h3>
       <ul>
         {% for post in month.items %}
-        {% capture label %}{% include episode-label.html post=post %}{% endcapture %}
-        <li class="archive-item" data-search-title="{{ post.title | escape }}">
-          <a href="{{ post.url | relative_url }}" data-site-link>{{ label | escape }}</a>
-          <time class="archive-date" datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: "%b %-d, %Y" }}</time>
+        {% include episode-parts.html post=post %}
+        <li class="archive-item" data-search-title="{{ post.title | escape }}" data-search-label="{{ ep_label | escape }}">
+          {% if post.episode_url %}
+          <a class="episode-play" href="{{ post.episode_url | escape }}"
+             data-play-episode="{{ post.url | relative_url | escape }}" aria-label="{{ site.data.ui.play }} {{ ep_label | escape }}">{% include play-icon.html %}</a>
+          {% endif %}
+          <div class="archive-item__info">
+            <a class="archive-item__title" href="{{ post.url | relative_url }}" data-site-link{% if ep_lang != "" %} lang="{{ ep_lang }}"{% endif %}>{% include episode-name.html %}</a>
+            {% include episode-meta.html post=post %}
+          </div>
         </li>
         {% endfor %}
       </ul>
-    </section>
+    </div>
     {% endfor %}
   </section>
   {% endfor %}

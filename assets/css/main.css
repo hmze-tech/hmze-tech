@@ -1,8 +1,11 @@
+---
+---
 /* =============================================================================
-   main.css — Entry point; import order matters
+   main.css — the one stylesheet the site loads. Jekyll inlines the parts at
+   build time, so the browser makes a single request. Order matters.
    ============================================================================= */
 
-@import "tokens.css";
-@import "base.css";
-@import "layout.css";
-@import "components.css";
+{% include_relative tokens.css %}
+{% include_relative base.css %}
+{% include_relative layout.css %}
+{% include_relative components.css %}
