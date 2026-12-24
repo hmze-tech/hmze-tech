@@ -1,0 +1,33 @@
+<!-- Christmas snowfall: hides itself after 26 December 2026. To remove, delete this file and its include in default.html. -->
+<style>
+  .snow { position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; }
+  .snow span {
+    position: absolute; top: -2rem; left: var(--x); color: #8fb3d1; line-height: 1;
+    font-size: var(--size); opacity: var(--alpha);
+    animation: snow-fall var(--duration) linear var(--delay) infinite;
+  }
+  @keyframes snow-fall {
+    50% { transform: translate(var(--drift), 52vh) rotate(90deg); }
+    100% { transform: translate(0, calc(100vh + 4rem)) rotate(180deg); }
+  }
+  @media (prefers-reduced-motion: reduce) { .snow { display: none; } }
+  @media print { .snow { display: none; } }
+</style>
+<script>
+  (() => {
+    if (new Date() >= new Date(2026, 11, 27)) return;
+    const random = (min, max) => min + Math.random() * (max - min);
+    const snow = document.createElement('div');
+    snow.className = 'snow';
+    snow.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < (innerWidth < 700 ? 18 : 36); i++) {
+      const flake = document.createElement('span');
+      const duration = random(10, 22);
+      flake.textContent = '❄\uFE0E';
+      flake.style.cssText = `--x:${random(0, 100)}%;--size:${random(.6, 1.4)}rem;--alpha:${random(.35, .8)};` +
+        `--drift:${random(-3, 3)}rem;--duration:${duration}s;--delay:${-random(0, duration)}s`;
+      snow.append(flake);
+    }
+    document.body.append(snow);
+  })();
+</script>
