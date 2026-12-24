@@ -56,6 +56,35 @@ function extractCoverImage(item) {
   return "";
 }
 
+// "00:48:19", "48:19" or plain seconds, as seconds. 0 when missing or invalid.
+function extractDuration(item) {
+  const value = text(item["itunes:duration"]);
+  if (!/^\d+(:\d{1,2}){0,2}$/.test(value)) return 0;
+  return value.split(":").reduce((total, part) => total * 60 + Number(part), 0);
+}
+
+function extractTranscriptUrl(item) {
+  const transcript = ensureArray(item["podcast:transcript"]).find(
+    (entry) => entry?.$?.url && entry.$.type === "text/plain"
+  );
+  return transcript ? transcript.$.url : "";
+}
+
+// Adds front matter fields the post does not have yet. Existing values and the
+// show notes are never changed.
+function addMissingFields(content, fields) {
+  const match = content.match(/^---\n([\s\S]*?)\n---(?=\n|$)/);
+  if (!match) return content;
+
+  const added = Object.entries(fields)
+    .filter(([name, value]) => value && !new RegExp(`^${name}:`, "m").test(match[1]))
+    .map(([name, value]) => `\n${name}: ${JSON.stringify(value)}`)
+    .join("");
+
+  const end = match[0].length - "\n---".length;
+  return content.slice(0, end) + added + content.slice(end);
+}
+
 function padEpisode(num) {
   return String(num).padStart(3, "0");
 }
@@ -263,7 +292,7 @@ function htmlToMarkdown(htmlOrText) {
   return tidy(out);
 }
 
-function buildPostContent({ title, episode, body, episodeUrl, coverImage }) {
+function buildPostContent({ title, episode, body, episodeUrl, coverImage, episodeLength, transcriptUrl }) {
   const parts = [
     "---",
     "layout: podcast_post",
@@ -273,6 +302,8 @@ function buildPostContent({ title, episode, body, episodeUrl, coverImage }) {
     `episode_url: ${JSON.stringify(episodeUrl)}`,
   ];
   if (coverImage) parts.push(`cover_image: ${JSON.stringify(coverImage)}`);
+  if (episodeLength) parts.push(`episode_length: ${episodeLength}`);
+  if (transcriptUrl) parts.push(`transcript_url: ${JSON.stringify(transcriptUrl)}`);
   parts.push("---", "", body || "Neue Episode.", "");
   return parts.join("\n");
 }
@@ -316,28 +347,19 @@ async function main() {
 
     const episodeUrl = extractAudioUrl(item);
     const coverImage = extractCoverImage(item);
+    const episodeLength = extractDuration(item);
+    const transcriptUrl = extractTranscriptUrl(item);
 
     if (fs.existsSync(filepath)) {
-      let existingContent = fs.readFileSync(filepath, "utf8");
-      let patched = false;
-      if (!existingContent.includes("episode_url:") && episodeUrl) {
-        existingContent = existingContent.replace(
-          /^(---[\s\S]*?)(---)/m,
-          (_, frontMatter, closing) =>
-            `${frontMatter}episode_url: ${JSON.stringify(episodeUrl)}\n${closing}`
-        );
-        patched = true;
-      }
-      if (!existingContent.includes("cover_image:") && coverImage) {
-        existingContent = existingContent.replace(
-          /^(---[\s\S]*?)(---)/m,
-          (_, frontMatter, closing) =>
-            `${frontMatter}cover_image: ${JSON.stringify(coverImage)}\n${closing}`
-        );
-        patched = true;
-      }
-      if (patched) {
-        fs.writeFileSync(filepath, existingContent, "utf8");
+      const existingContent = fs.readFileSync(filepath, "utf8");
+      const patchedContent = addMissingFields(existingContent, {
+        episode_url: episodeUrl,
+        cover_image: coverImage,
+        episode_length: episodeLength,
+        transcript_url: transcriptUrl,
+      });
+      if (patchedContent !== existingContent) {
+        fs.writeFileSync(filepath, patchedContent, "utf8");
         console.log(`Patched: ${filename}`);
       } else {
         console.log(`Exists, skipping: ${filename}`);
@@ -354,6 +376,8 @@ async function main() {
       body,
       episodeUrl,
       coverImage,
+      episodeLength,
+      transcriptUrl,
     });
 
     fs.writeFileSync(filepath, content, "utf8");
