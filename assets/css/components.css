@@ -248,7 +248,8 @@ a:hover > .episode-guest {
 }
 
 .home-hero__lockup {
-  width: min(100%, clamp(12rem, 24vw, 18rem));
+  width: clamp(12rem, 24vw, 18rem);
+  max-width: 100%;
   margin-inline: auto;
 }
 
@@ -276,6 +277,7 @@ a:hover > .episode-guest {
 
   .home-hero__lockup {
     grid-area: mark;
+    max-width: none;
   }
 
   .home-hero__intro,
