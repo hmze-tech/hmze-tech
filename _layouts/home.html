@@ -2,8 +2,6 @@
 layout: default
 ---
 
-{% assign home_path = page.url | remove_first: 'index.html' %}
-{% if home_path == "/" %}
 {% assign archive_url = '/archive/' | relative_url %}
 
 <div class="page-home">
@@ -42,52 +40,31 @@ layout: default
 
     <div class="episode-grid">
       {% for post in site.posts limit:6 %}
-      {% capture episode_label %}{% include episode-label.html post=post %}{% endcapture %}
-      {% assign episode_number = episode_label | split: ' - ' | first %}
-      {% assign episode_prefix = episode_number | append: ' - ' %}
-      {% assign episode_title = episode_label | remove_first: episode_prefix %}
+      {% include episode-parts.html post=post %}
       {% assign episode_path = post.url | relative_url %}
-      {% assign cover = post.cover_image | default: site.logo %}
+      {% if forloop.index > 3 %}{% assign lazy = true %}{% else %}{% assign lazy = false %}{% endif %}
       <article class="episode-card">
-        {% if cover %}
-        <a class="episode-artwork episode-card__artwork" href="{{ episode_path | escape }}" aria-label="{{ episode_label | escape }}" data-site-link>
-          <img src="{{ cover | relative_url | escape }}" alt="" decoding="async"{% if forloop.index > 3 %} loading="lazy"{% endif %}>
+        <a class="episode-artwork episode-card__artwork" href="{{ episode_path | escape }}" aria-hidden="true" tabindex="-1" data-site-link>
+          {% include cover.html src=post.cover_image sizes="(min-width: 75rem) 350px, (min-width: 56rem) 30vw, 45vw" lazy=lazy %}
         </a>
-        {% endif %}
         <div class="episode-card__caption">
-          <div class="episode-card__info">
-            <p class="episode-meta">
-              <span class="episode-meta__number">{{ episode_number | escape }}</span>
-              <span aria-hidden="true">·</span>
-              <time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%b %-d, %Y' }}</time>
-            </p>
-            <h3 class="episode-card__title"><a href="{{ episode_path | escape }}" data-site-link>{{ episode_title | escape }}</a></h3>
-          </div>
           {% if post.episode_url %}
-          <a class="episode-play episode-play--round" href="{{ post.episode_url | escape }}"
-             data-play-episode="{{ episode_path | escape }}" aria-label="Play {{ post.title | escape }}">
-            <span class="play-icon" aria-hidden="true"></span>
-          </a>
+          <a class="episode-play" href="{{ post.episode_url | escape }}"
+             data-play-episode="{{ episode_path | escape }}" aria-label="{{ site.data.ui.play }} {{ ep_label | escape }}">{% include play-icon.html %}</a>
           {% endif %}
+          <div class="episode-card__info">
+            {% include episode-meta.html post=post %}
+            <h3 class="episode-card__title"{% if ep_lang != "" %} lang="{{ ep_lang }}"{% endif %}><a href="{{ episode_path | escape }}" data-site-link>{% include episode-name.html %}</a></h3>
+          </div>
         </div>
       </article>
       {% endfor %}
     </div>
+    <p class="home-episodes__more"><a class="button" href="{{ archive_url }}" data-site-link>{{ site.data.ui.all_episodes }}</a></p>
   </section>
 
   <section class="home-subscribe" id="newsletter" aria-labelledby="newsletter-title">
-    <h2 class="section-title" id="newsletter-title">Subscribe</h2>
-    <iframe class="home-subscribe__embed"
-            src="https://beyondvibecoding.substack.com/embed"
-            width="480" height="150"
-            style="border: 1px solid #EEE; background: white"
-            frameborder="0" scrolling="no"
-            title="Subscribe to Beyond Vibe Coding on Substack"></iframe>
+    <h2 class="section-title" id="newsletter-title">Subscribe to the newsletter</h2>
+    {% include newsletter.html %}
   </section>
 </div>
-
-{% else %}
-
-{{ content }}
-
-{% endif %}

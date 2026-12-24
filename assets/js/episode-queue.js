@@ -6,12 +6,16 @@ export default [
     {%- assign audio_url = post.episode_url | strip -%}
     {%- if audio_url != '' -%}
       {{ separator }}
-      {%- capture episode_label -%}{% include episode-label.html post=post %}{%- endcapture %}
+      {%- include cover-src.html src=post.cover_image -%}
+      {%- include episode-parts.html post=post -%}
   {
     "url": {{ post.url | relative_url | jsonify }},
-    "title": {{ episode_label | jsonify }},
+    "title": {{ ep_label | jsonify }},
+    "number": {{ ep_number | jsonify }},
+    "name": {{ ep_title | jsonify }},
+    "guest": {{ ep_guest | jsonify }},
     "audio": {{ audio_url | jsonify }},
-    "cover": {{ post.cover_image | jsonify }},
+    "cover": {{ cover_small | jsonify }},
     "duration": {{ post.episode_length | jsonify }}
   }
       {%- assign separator = ',' -%}

@@ -5,7 +5,7 @@
     <atom:link href="{{ site.feed_url | absolute_url }}" rel="self"/>
     <atom:link href="{{ site.feed_url | absolute_url }}" rel="first"/>
     <atom:link href="{{ site.feed_url | absolute_url }}" rel="last"/>
-    <title>{{ site.title }}</title>
+    <title>{{ site.feed_title }}</title>
     <language>{{ site.feed_lang }}</language>
     <pubDate>{{ site.feed_since }}</pubDate>
     <lastBuildDate>{{ site.posts[0].date | date: "%a, %d %b %Y %H:%M %z" }}</lastBuildDate>
@@ -15,7 +15,7 @@
     <itunes:type>episodic</itunes:type>
     <image>
       <url>{{ site.logo | absolute_url }}</url>
-      <title>{{ site.title }}</title>
+      <title>{{ site.feed_title }}</title>
       <link>{{ site.website_url | absolute_url }}</link>
     </image>
     <itunes:image href="{{ site.logo | absolute_url }}"/>

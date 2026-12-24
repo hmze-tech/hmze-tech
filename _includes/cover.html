@@ -1,0 +1,7 @@
+{%- comment -%}
+  Usage: {% include cover.html src=post.cover_image sizes="…" lazy=true %}
+{%- endcomment -%}
+{%- include cover-src.html src=include.src -%}
+<img src="{{ cover_large | escape }}"
+     {%- if cover_resized %} srcset="{{ cover_small }} 360w, {{ cover_large }} 720w" sizes="{{ include.sizes }}"{% endif %} alt="" width="720" height="720" decoding="async"
+     {%- if include.lazy %} loading="lazy"{% endif %}{% if include.priority %} fetchpriority="high"{% endif %}>

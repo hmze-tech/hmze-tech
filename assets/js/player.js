@@ -8,6 +8,7 @@ function mountPlayer(dock) {
   const audio = dock.querySelector('audio');
   const cover = dock.querySelector('.player-cover');
   const title = dock.querySelector('.track-title');
+  const [trackName, trackGuest] = title.children;
   const toggle = control('toggle');
   const toggleIcon = toggle.querySelector('path');
   const back = control('back');
@@ -24,12 +25,14 @@ function mountPlayer(dock) {
   const status = control('status');
   const message = control('message');
   const retry = control('retry');
+  const fallback = control('fallback');
   const mediaSession = navigator.mediaSession;
+  const canShare = Boolean(navigator.share || navigator.clipboard?.writeText);
   const playLinkSelector = 'a[data-play-episode]';
   const indexByUrl = new Map(episodes.map((episode, index) => [episode.url, index]));
 
-  let currentIndex = indexByUrl.get(window.location.pathname) ?? 0;
-  let current = episodes[currentIndex];
+  let currentIndex = 0;
+  let current = episodes[0];
   let loadedIndex = -1;
   let phase = 'idle';
   let pendingPlay = null;
@@ -38,8 +41,41 @@ function mountPlayer(dock) {
   let elapsedSecond = -1;
   let lastVolume = audio.volume;
   let errorMessage = '';
-  let shareMessage = '';
-  let shareTimer;
+  let startAt = 0;
+  let savedSecond = 0;
+  let notice = '';
+  let noticeTimer;
+
+  // Listening positions, kept in this browser only and only for episodes the
+  // visitor has played: { last: url, times: { url: seconds } }.
+  const storageKey = 'bvc-listening';
+  const listening = readListening();
+
+  function readListening() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (saved?.times) return saved;
+    } catch {
+      // Storage can be blocked or hold something unreadable; start empty.
+    }
+    return { last: null, times: {} };
+  }
+
+  function savePosition() {
+    const length = mediaDuration();
+    if (!length || loadedIndex !== currentIndex || startAt) return;
+    const time = Math.floor(audio.currentTime);
+    savedSecond = time;
+    listening.last = current.url;
+    // The first and last moments are not worth coming back to.
+    if (time < 15 || time > length - 30) delete listening.times[current.url];
+    else listening.times[current.url] = time;
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(listening));
+    } catch {
+      // Positions still work until the page is closed.
+    }
+  }
 
   const isPlaying = () => phase === 'playing' || phase === 'buffering';
   const mediaDuration = () => Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
@@ -94,7 +130,7 @@ function mountPlayer(dock) {
       link.toggleAttribute('data-playing', playing);
       link.setAttribute('role', 'button');
       const label = link.querySelector('[data-play-label]');
-      const visibleLabel = `${action} episode`;
+      const visibleLabel = `${action} ${label?.dataset.playLabel || 'episode'}`;
       if (label) label.textContent = visibleLabel;
       link.setAttribute('aria-label', `${label ? `${visibleLabel}:` : action} ${episodes[index].title}`);
     }
@@ -117,31 +153,32 @@ function mountPlayer(dock) {
       : phase === 'loading' ? 'Loading audio…'
       : phase === 'buffering' ? 'Buffering audio…'
       : '';
-    const text = playbackMessage && shareMessage ? `${playbackMessage} ${shareMessage}` : playbackMessage || shareMessage;
+    const text = playbackMessage && notice ? `${playbackMessage} ${notice}` : playbackMessage || notice;
     status.hidden = !text;
     message.textContent = text;
-    retry.hidden = phase !== 'error';
+    retry.hidden = fallback.hidden = phase !== 'error';
   }
 
-  function clearShareMessage() {
-    window.clearTimeout(shareTimer);
-    shareMessage = '';
+  function clearNotice() {
+    window.clearTimeout(noticeTimer);
+    notice = '';
   }
 
-  function reportShare(text, episode) {
-    if (episode !== current) return;
-    clearShareMessage();
-    shareMessage = text;
+  function notify(text) {
+    clearNotice();
+    notice = text;
     renderStatus();
-    shareTimer = window.setTimeout(() => {
-      shareMessage = '';
+    noticeTimer = window.setTimeout(() => {
+      notice = '';
       renderStatus();
     }, 3500);
   }
 
   function renderTrack() {
     title.href = current.url;
-    title.textContent = title.title = current.title;
+    title.title = current.title;
+    trackName.textContent = current.name;
+    trackGuest.textContent = current.guest || current.number;
     cover.hidden = !current.cover;
     if (current.cover) cover.src = current.cover;
     else cover.removeAttribute('src');
@@ -191,12 +228,23 @@ function mountPlayer(dock) {
   function fail(text) {
     pendingPlay = null;
     scrubbing = false;
+    // Lets Retry pick up where a dropped connection stopped.
+    startAt = audio.currentTime || startAt;
     audio.pause();
     errorMessage = text;
     setPhase('error');
   }
 
-  function startPlayback(index = currentIndex) {
+  function selectEpisode(index) {
+    currentIndex = index;
+    current = episodes[index];
+    savedSecond = 0;
+    clearNotice();
+    renderTrack();
+  }
+
+  // Without a time, playback continues where the visitor left the episode.
+  function startPlayback(index = currentIndex, time = null) {
     const switching = index !== currentIndex;
     if (!switching && (pendingPlay || (!audio.paused && !audio.ended))) return;
 
@@ -206,17 +254,18 @@ function mountPlayer(dock) {
     const request = {};
     pendingPlay = request;
     if (switching) {
+      savePosition();
       audio.pause();
-      currentIndex = index;
-      current = episodes[index];
-      clearShareMessage();
-      renderTrack();
+      selectEpisode(index);
     }
     if (loadedIndex !== index || phase === 'error' || audio.error) {
       loadedIndex = index;
       scrubbing = false;
+      startAt = time ?? listening.times[current.url] ?? 0;
+      if (time === null && startAt) notify(`Resuming at ${formatTime(startAt)}.`);
       audio.src = current.audio;
     }
+    dock.hidden = false;
     if (restartSession) setMediaMetadata();
     setPhase('loading');
     audio.play().then(() => {
@@ -225,7 +274,7 @@ function mountPlayer(dock) {
       if (pendingPlay !== request) return;
       pendingPlay = null;
       if (error.name === 'AbortError') setPhase('paused');
-      else if (error.name === 'NotAllowedError') fail('Playback did not start. Select Retry to play this episode.');
+      else if (error.name === 'NotAllowedError') fail('Playback did not start. Select retry to play this episode.');
       else fail('Audio could not be played.');
     });
   }
@@ -233,6 +282,7 @@ function mountPlayer(dock) {
   function pausePlayback() {
     pendingPlay = null;
     audio.pause();
+    savePosition();
     if (phase === 'loading' || isPlaying()) setPhase('paused');
   }
 
@@ -247,6 +297,18 @@ function mountPlayer(dock) {
     audio.currentTime = clampTime(time, length);
     updateProgress();
     syncMediaPosition();
+  }
+
+  // Jumps to a time in any episode, loading and starting it when necessary.
+  function playFrom(index, time) {
+    if (index === currentIndex && loadedIndex === index && mediaDuration() && phase !== 'error') {
+      seekTo(time);
+      startPlayback(index);
+    } else if (index === currentIndex && phase === 'loading') {
+      startAt = time;
+    } else {
+      startPlayback(index, time);
+    }
   }
 
   function skip(seconds) {
@@ -277,8 +339,7 @@ function mountPlayer(dock) {
       : 'M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6');
   }
 
-  async function shareEpisode() {
-    const episode = current;
+  async function shareEpisode(episode) {
     const data = { title: episode.title, url: new URL(episode.url, window.location.href).href };
     if (navigator.share && (!navigator.canShare || navigator.canShare(data))) {
       try {
@@ -291,13 +352,13 @@ function mountPlayer(dock) {
     if (navigator.clipboard?.writeText) {
       try {
         await navigator.clipboard.writeText(data.url);
-        reportShare('Episode link copied.', episode);
+        notify('Episode link copied.');
         return;
       } catch {
         // Clipboard access may be denied despite support for the API.
       }
     }
-    reportShare('Could not share the episode link.', episode);
+    notify('Could not share the episode link.');
   }
 
   function registerMediaHandlers() {
@@ -329,6 +390,7 @@ function mountPlayer(dock) {
   });
   audio.addEventListener('ended', () => {
     if (!audio.ended) return;
+    savePosition();
     pendingPlay = null;
     scrubbing = false;
     if (currentIndex + 1 < episodes.length) startPlayback(currentIndex + 1);
@@ -339,12 +401,18 @@ function mountPlayer(dock) {
   });
   audio.addEventListener('timeupdate', () => {
     if (!scrubbing) updateProgress();
+    if (Math.abs(audio.currentTime - savedSecond) >= 5) savePosition();
   });
+  window.addEventListener('pagehide', savePosition);
   audio.addEventListener('durationchange', () => {
     updateTimeline();
     syncMediaPosition();
   });
-  audio.addEventListener('loadedmetadata', updateTimeline);
+  audio.addEventListener('loadedmetadata', () => {
+    if (startAt && startAt < mediaDuration()) audio.currentTime = startAt;
+    startAt = 0;
+    updateTimeline();
+  });
   audio.addEventListener('seeked', syncMediaPosition);
   audio.addEventListener('volumechange', syncVolume);
   audio.addEventListener('ratechange', () => {
@@ -371,13 +439,68 @@ function mountPlayer(dock) {
     if (!event.repeat) link.click();
   });
 
-  document.addEventListener('podcast:navigated', syncPlayLinks);
+  // Show notes come from the feed as plain text. Times in them, such as
+  // "00:06:58 Software factories" or "(07:42)", become buttons that play the
+  // episode from there. The text itself stays as written.
+  function linkTimestamps(index) {
+    const notes = document.querySelector('[data-show-notes]');
+    if (!notes) return;
+    const pattern = /\b(?:(\d{1,2}):)?(\d{1,2}):([0-5]\d)\b(?!\s*(?:Uhr|[ap]m\b)|:)/g;
+    const length = episodes[index].duration || Infinity;
+    const walker = document.createTreeWalker(notes, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) {
+      if (!walker.currentNode.parentElement.closest('a, code, pre')) nodes.push(walker.currentNode);
+    }
+    for (const node of nodes) {
+      const parts = [];
+      let end = 0;
+      for (const match of node.data.matchAll(pattern)) {
+        const time = Number(match[1] || 0) * 3600 + Number(match[2]) * 60 + Number(match[3]);
+        if (time >= length) continue;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'timestamp';
+        button.textContent = match[0];
+        button.setAttribute('aria-label', `Play from ${match[0]}`);
+        button.lang = 'en';
+        button.addEventListener('click', () => playFrom(index, time));
+        parts.push(node.data.slice(end, match.index), button);
+        end = match.index + match[0].length;
+      }
+      if (!parts.length) continue;
+      const parent = node.parentElement;
+      const isChapter = parent.matches('p') && !parent.previousSibling?.data?.trim()
+        && parent.childNodes.length === 1 && parts.length === 2 && !parts[0].trim();
+      node.replaceWith(...parts, node.data.slice(end));
+      if (isChapter) parent.classList.add('chapter');
+    }
+  }
+
+  function mountPage() {
+    const pageIndex = indexByUrl.get(window.location.pathname);
+    // Until something is played, the dock offers the episode on screen, or the
+    // one the visitor listened to last, or the latest.
+    if (loadedIndex === -1) selectEpisode(pageIndex ?? indexByUrl.get(listening.last) ?? 0);
+    // The archive has a play button per episode, so the dock waits for one there.
+    dock.hidden = loadedIndex === -1 && Boolean(document.querySelector('.archive-page'));
+    if (pageIndex !== undefined) linkTimestamps(pageIndex);
+    for (const button of document.querySelectorAll('[data-share-episode]')) button.hidden = !canShare;
+    syncPlaybackControls();
+    updateTimeline();
+  }
+
+  document.addEventListener('podcast:navigated', mountPage);
+  document.addEventListener('click', (event) => {
+    const button = event.target instanceof Element && event.target.closest('[data-share-episode]');
+    if (button) shareEpisode(episodes[indexByUrl.get(button.dataset.shareEpisode)]);
+  });
 
   toggle.addEventListener('click', () => togglePlayback());
   back.addEventListener('click', () => skip(-10));
   forward.addEventListener('click', () => skip(10));
   retry.addEventListener('click', () => {
-    startPlayback();
+    startPlayback(currentIndex, startAt);
     toggle.focus();
   });
   seek.addEventListener('input', () => {
@@ -403,15 +526,12 @@ function mountPlayer(dock) {
     audio.volume = volume.valueAsNumber;
     audio.muted = false;
   });
-  share.hidden = !navigator.share && !navigator.clipboard?.writeText;
-  share.addEventListener('click', shareEpisode);
+  share.hidden = !canShare;
+  share.addEventListener('click', () => shareEpisode(current));
 
-  renderTrack();
-  syncPlaybackControls();
-  updateTimeline();
+  mountPage();
   syncVolume();
   registerMediaHandlers();
-  dock.hidden = false;
 
   const measureDock = () => {
     document.documentElement.style.setProperty('--player-height', `${Math.ceil(dock.getBoundingClientRect().height)}px`);

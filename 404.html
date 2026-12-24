@@ -1,0 +1,14 @@
+---
+layout: default
+title: Page not found
+permalink: /404.html
+---
+
+<div class="text-page">
+  <h1 class="page-title">Page not found</h1>
+  <p>There is no page at this address. The episode you are looking for is probably in the archive.</p>
+  <p class="text-page__actions">
+    <a class="button button--primary" href="{{ '/archive/' | relative_url }}" data-site-link>{{ site.data.ui.all_episodes }}</a>
+    <a class="button" href="{{ '/' | relative_url }}" data-site-link>{{ site.data.ui.latest_episodes }}</a>
+  </p>
+</div>

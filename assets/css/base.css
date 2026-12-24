@@ -1,14 +1,3 @@
-:root {
-  --page-width: 70rem;
-  --page-gutter: clamp(1rem, 4vw, 4rem);
-  --editorial-surface: #fcfbf9;
-  --action-color: #ad460a;
-  --action-hover: #8d3807;
-  --action-surface: #f9e9dc;
-  --artwork-radius: 7px;
-  --control-radius: 4px;
-}
-
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -18,28 +7,35 @@
 html {
   color-scheme: light;
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   scroll-padding-bottom: calc(var(--player-height, 0px) + 1rem);
+  accent-color: var(--color-action);
 }
 
 body {
   background: var(--color-bg-page);
-  color: var(--color-text-primary);
-  font: var(--font-weight-light) 1rem / 1.6 var(--font-family-sans);
+  color: var(--color-text);
+  font: var(--font-weight-regular) var(--text-base) / 1.6 var(--font-family-sans);
   padding-bottom: var(--player-height, 0px);
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--color-action-surface);
+  color: var(--color-text);
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-weight: 700;
+  font-weight: var(--font-weight-bold);
   line-height: 1.2;
 }
 
 strong {
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-bold);
 }
 
-code, kbd, pre, samp, .mono {
+code, kbd, pre, samp {
   font-family: var(--font-family-mono);
-  font-weight: var(--font-weight-regular);
 }
 
 a {
@@ -48,7 +44,7 @@ a {
 }
 
 a:hover {
-  color: var(--action-color);
+  color: var(--color-action);
   text-decoration: underline;
 }
 
@@ -62,7 +58,7 @@ button, input, select {
   font: inherit;
 }
 
-button {
+button, summary {
   cursor: pointer;
 }
 
@@ -71,9 +67,19 @@ button:disabled, input:disabled, select:disabled {
   opacity: .5;
 }
 
+::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
+
 :focus-visible {
-  outline: 2px solid var(--action-color);
+  outline: 2px solid var(--color-action);
   outline-offset: 3px;
+}
+
+/* Focused by script after navigation, so that screen readers start here. */
+main:focus {
+  outline: none;
 }
 
 [hidden] {

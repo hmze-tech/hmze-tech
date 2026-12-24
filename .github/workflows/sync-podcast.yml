@@ -22,15 +22,18 @@ jobs:
           node-version: "24"
 
       - name: Install dependencies
-        run: npm install xml2js he
+        run: npm install --no-save xml2js he sharp
 
       - name: Generate missing episode posts
         run: node scripts/sync-podcast.js
 
-      - name: Check for new posts
+      - name: Resize new episode covers
+        run: node scripts/generate-covers.js
+
+      - name: Check for new posts and covers
         id: changes
         run: |
-          git add _posts
+          git add _posts assets/img/covers
           if git diff --cached --quiet; then
             echo "has_changes=false" >> "$GITHUB_OUTPUT"
             echo "No new episodes found."
@@ -39,7 +42,7 @@ jobs:
             echo "New episodes detected."
           fi
 
-      - name: Commit new posts
+      - name: Commit new posts and covers
         if: steps.changes.outputs.has_changes == 'true'
         run: |
           git config user.name "github-actions[bot]"
