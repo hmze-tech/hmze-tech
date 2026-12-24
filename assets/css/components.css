@@ -248,7 +248,7 @@ a:hover > .episode-guest {
 }
 
 .home-hero__lockup {
-  width: clamp(9.5rem, 24vw, 18rem);
+  width: min(100%, clamp(12rem, 24vw, 18rem));
   margin-inline: auto;
 }
 
