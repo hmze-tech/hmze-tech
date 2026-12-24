@@ -265,6 +265,7 @@ function mountPlayer(dock) {
       if (time === null && startAt) notify(`Resuming at ${formatTime(startAt)}.`);
       audio.src = current.audio;
     }
+    dock.hidden = false;
     if (restartSession) setMediaMetadata();
     setPhase('loading');
     audio.play().then(() => {
@@ -481,6 +482,8 @@ function mountPlayer(dock) {
     // Until something is played, the dock offers the episode on screen, or the
     // one the visitor listened to last, or the latest.
     if (loadedIndex === -1) selectEpisode(pageIndex ?? indexByUrl.get(listening.last) ?? 0);
+    // The archive has a play button per episode, so the dock waits for one there.
+    dock.hidden = loadedIndex === -1 && Boolean(document.querySelector('.archive-page'));
     if (pageIndex !== undefined) linkTimestamps(pageIndex);
     for (const button of document.querySelectorAll('[data-share-episode]')) button.hidden = !canShare;
     syncPlaybackControls();
@@ -529,7 +532,6 @@ function mountPlayer(dock) {
   mountPage();
   syncVolume();
   registerMediaHandlers();
-  dock.hidden = false;
 
   const measureDock = () => {
     document.documentElement.style.setProperty('--player-height', `${Math.ceil(dock.getBoundingClientRect().height)}px`);
