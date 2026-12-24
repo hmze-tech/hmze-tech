@@ -274,15 +274,6 @@ a:hover > .episode-guest {
   display: none;
 }
 
-.home-hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: .25rem 1.5rem;
-  margin-top: 1rem;
-}
-
 @media (min-width: 52rem) {
   .home-hero {
     display: grid;
@@ -323,10 +314,6 @@ a:hover > .episode-guest {
     max-width: 34rem;
     margin-top: 1rem;
   }
-
-  .home-hero__actions {
-    display: none;
-  }
 }
 
 .home-episodes,
@@ -348,11 +335,10 @@ a:hover > .episode-guest {
   }
 
   .home-hero {
-    padding-bottom: .75rem;
+    padding-bottom: 1.25rem;
   }
 
-  .home-hero__intro,
-  .home-hero__actions {
+  .home-hero__intro {
     margin-top: .75rem;
   }
 

@@ -19,11 +19,8 @@ layout: default
     <p class="home-hero__copy home-hero__hosts">Hosted by Sebastian Heide-Meyer zu Erpen and André Neubauer in
       partnership with Impala Search, Germany's leading technology and
       executive search agency.</p>
-    {% comment %} Wide windows show the summary here, narrow ones show the platform links and the summary further down. {% endcomment %}
+    {% comment %} Shown in wide windows only; narrow ones show the summary further down. {% endcomment %}
     <p class="home-hero__copy home-hero__summary">{{ summary }}</p>
-    <div class="home-hero__actions">
-      {% include platforms.html label="Listen on a podcast platform" apps=true %}
-    </div>
   </section>
 
   <section class="home-episodes" aria-labelledby="latest-episodes">
