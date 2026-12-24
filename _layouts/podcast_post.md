@@ -44,7 +44,7 @@ layout: default
       <details class="transcript" data-transcript="{{ page.transcript_url | escape }}">
         <summary><h2 class="transcript__title">Transcript</h2></summary>
         <p class="transcript__note">Created automatically by Riverside, so names and terms can be wrong.
-          <a href="{{ page.transcript_url | escape }}" target="_blank" rel="noopener">open as a text file</a></p>
+          <a href="{{ page.transcript_url | escape }}" target="_blank" rel="noopener">Open as a text file</a></p>
         <div class="post-prose transcript__text" data-transcript-text{{ lang_attr }}></div>
         <p role="status" data-transcript-status></p>
       </details>

@@ -1,17 +1,17 @@
 # UI copy — centralized action-CTA strings (single source of truth).
-# Lowercase, on-brand. Referenced as {{ site.data.ui.<key> }}.
+# Sentence case. Referenced as {{ site.data.ui.<key> }}.
 # Only action links live here; platform-follow buttons, headings, and
 # proper nouns are intentionally excluded.
-all_episodes: all episodes
-latest_episodes: latest episodes
+all_episodes: All episodes
+latest_episodes: Latest episodes
 # player.js swaps the verb (play / pause / cancel loading) in front of the noun.
-play: play
+play: Play
 play_noun: episode
-share_episode: share episode
-older_episode: older episode
-newer_episode: newer episode
-clear_search: clear search
-newsletter: sign up by email
-newsletter_more: get the newsletter
+share_episode: Share episode
+older_episode: Older episode
+newer_episode: Newer episode
+clear_search: Clear search
+newsletter: Sign up by email
+newsletter_more: Get the newsletter
 newsletter_url: https://beyondvibecoding.substack.com/subscribe
 newsletter_embed: https://beyondvibecoding.substack.com/embed

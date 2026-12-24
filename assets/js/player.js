@@ -126,7 +126,7 @@ function mountPlayer(dock) {
       if (index === undefined) continue;
       const active = index === currentIndex;
       const playing = active && isPlaying();
-      const action = playing ? 'pause' : active && phase === 'loading' ? 'cancel loading' : 'play';
+      const action = playing ? 'Pause' : active && phase === 'loading' ? 'Cancel loading' : 'Play';
       link.toggleAttribute('data-playing', playing);
       link.setAttribute('role', 'button');
       const label = link.querySelector('[data-play-label]');
@@ -139,7 +139,7 @@ function mountPlayer(dock) {
   function syncPlaybackControls() {
     const playing = isPlaying();
     const loading = phase === 'loading';
-    const action = playing ? 'pause' : loading ? 'cancel loading' : 'play';
+    const action = playing ? 'Pause' : loading ? 'Cancel loading' : 'Play';
     toggle.toggleAttribute('data-playing', playing);
     toggle.setAttribute('aria-label', `${action} ${current.title}`);
     toggle.title = `${action} episode`;
@@ -462,7 +462,7 @@ function mountPlayer(dock) {
         button.type = 'button';
         button.className = 'timestamp';
         button.textContent = match[0];
-        button.setAttribute('aria-label', `play from ${match[0]}`);
+        button.setAttribute('aria-label', `Play from ${match[0]}`);
         button.lang = 'en';
         button.addEventListener('click', () => playFrom(index, time));
         parts.push(node.data.slice(end, match.index), button);
